@@ -18,6 +18,8 @@
     --primary: #6366f1;
     --primary-hover: #4f46e5;
     --primary-soft: rgba(99, 102, 241, 0.14);
+    --subcat: #06b6d4;
+    --subcat-soft: rgba(6, 182, 212, 0.14);
     --high: #ef4444;
     --high-bg: rgba(239, 68, 68, 0.14);
     --med: #f59e0b;
@@ -44,6 +46,8 @@
     --primary: #4f46e5;
     --primary-hover: #4338ca;
     --primary-soft: rgba(79, 70, 229, 0.1);
+    --subcat: #0891b2;
+    --subcat-soft: rgba(8, 145, 178, 0.1);
     --high: #dc2626;
     --high-bg: rgba(220, 38, 38, 0.1);
     --med: #d97706;
@@ -134,7 +138,7 @@
 
   /* Main App Layout */
   #app {
-    max-width: 920px;
+    max-width: 960px;
     margin: 0 auto;
     padding: 20px 16px 80px;
     display: none;
@@ -172,9 +176,6 @@
     gap: 8px;
     flex-wrap: wrap;
   }
-  .search-wrap {
-    position: relative;
-  }
   .search-input {
     background: var(--surface);
     border: 1px solid var(--border);
@@ -182,7 +183,7 @@
     padding: 7px 12px;
     border-radius: var(--radius-sm);
     font-size: 0.875rem;
-    width: 190px;
+    width: 210px;
     outline: none;
   }
   .search-input:focus { border-color: var(--primary); }
@@ -256,7 +257,7 @@
     outline: none;
   }
   .qa-title:focus { border-color: var(--primary); }
-  .qa-select, .qa-tags-input {
+  .qa-select, .qa-cat-input, .qa-sub-input {
     background: var(--surface-2);
     border: 1px solid var(--border);
     color: var(--text);
@@ -265,33 +266,47 @@
     font-size: 0.875rem;
     outline: none;
   }
-  .qa-tags-input { flex: 1 1 170px; }
-  .qa-select:focus, .qa-tags-input:focus { border-color: var(--primary); }
-  .qa-existing-tags {
+  .qa-cat-input { flex: 1 1 150px; }
+  .qa-sub-input { flex: 1 1 200px; }
+  .qa-select:focus, .qa-cat-input:focus, .qa-sub-input:focus { border-color: var(--primary); }
+  .qa-suggestions {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
+    flex-direction: column;
     gap: 6px;
     margin-top: 10px;
     font-size: 0.8rem;
     color: var(--text-muted);
   }
-  .tag-suggestion {
+  .qa-sug-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .cat-suggestion {
     background: var(--surface-2);
     border: 1px solid var(--border);
     color: var(--text-muted);
-    padding: 2px 8px;
+    padding: 2px 9px;
     border-radius: 999px;
     font-size: 0.78rem;
     cursor: pointer;
     transition: all 0.15s;
   }
-  .tag-suggestion:hover {
+  .cat-suggestion:hover {
     border-color: var(--primary);
     color: var(--text);
   }
+  .cat-suggestion.sub {
+    border-color: rgba(6, 182, 212, 0.35);
+    color: var(--subcat);
+  }
+  .cat-suggestion.sub:hover {
+    border-color: var(--subcat);
+    background: var(--subcat-soft);
+  }
 
-  /* View Switcher & Tag Filter Bar */
+  /* View Switcher & Hierarchical Filter Bar */
   .controls-bar {
     display: flex;
     flex-direction: column;
@@ -343,17 +358,27 @@
     border-radius: 6px;
     font-size: 0.82rem;
   }
-  .tag-filter-bar {
+  .filter-bar {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 6px;
   }
+  .subfilter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding-left: 14px;
+    border-left: 2px solid var(--primary);
+  }
   .filter-label {
-    font-size: 0.8rem;
-    font-weight: 600;
+    font-size: 0.78rem;
+    font-weight: 700;
     color: var(--text-muted);
     margin-right: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
   }
   .filter-pill {
     background: var(--surface);
@@ -372,8 +397,15 @@
     color: var(--primary);
     font-weight: 600;
   }
+  .filter-pill.sub-pill:hover { border-color: var(--subcat); color: var(--text); }
+  .filter-pill.sub-pill.active {
+    background: var(--subcat-soft);
+    border-color: var(--subcat);
+    color: var(--subcat);
+    font-weight: 600;
+  }
 
-  /* Sections & Task Cards */
+  /* Sections & Nested Category Blocks */
   .section-block {
     margin-bottom: 18px;
   }
@@ -407,6 +439,37 @@
     font-size: 0.75rem;
     font-weight: 600;
   }
+  .nested-group {
+    padding-left: 16px;
+    border-left: 2px solid var(--border);
+    margin-top: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .sub-section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 10px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    user-select: none;
+    margin-bottom: 6px;
+  }
+  .sub-section-header:hover { border-color: var(--subcat); }
+  .sub-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--subcat);
+    letter-spacing: 0.02em;
+  }
+
   .task-list {
     display: flex;
     flex-direction: column;
@@ -442,7 +505,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px;
+    gap: 7px;
   }
   .task-title {
     font-size: 0.95rem;
@@ -462,10 +525,19 @@
   .prio-low { background: var(--low-bg); color: var(--low); }
   .prio-none { background: var(--none-bg); color: var(--none); }
 
-  .task-tag {
+  .cat-badge {
     font-size: 0.75rem;
     background: var(--primary-soft);
     color: var(--primary);
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .subcat-badge {
+    font-size: 0.74rem;
+    background: var(--subcat-soft);
+    color: var(--subcat);
     padding: 2px 8px;
     border-radius: 999px;
     font-weight: 500;
@@ -556,8 +628,8 @@
     margin-top: 16px;
   }
 
-  @media (max-width: 600px) {
-    .search-input { width: 140px; }
+  @media (max-width: 640px) {
+    .search-input { width: 150px; }
     .qa-title { flex-basis: 100%; }
   }
 </style>
@@ -600,9 +672,7 @@
       <h1>Task Manager</h1>
     </div>
     <div class="header-actions">
-      <div class="search-wrap">
-        <input type="text" id="searchInput" class="search-input" placeholder="Search tasks or #tags..." oninput="render()">
-      </div>
+      <input type="text" id="searchInput" class="search-input" placeholder="Search tasks or categories..." oninput="render()">
       <button id="syncBtn" class="sync-badge" onclick="manualSync()" title="Sync with Google Drive">
         <span class="sync-dot"></span>
         <span id="syncText">Drive Sync</span>
@@ -613,7 +683,7 @@
     </div>
   </header>
 
-  <!-- QUICK ADD -->
+  <!-- QUICK ADD (OPTION B: Separate Category + Subcategories) -->
   <section class="quick-add">
     <form class="qa-row" onsubmit="handleQuickAdd(event)">
       <input type="text" id="qaTitle" class="qa-title" placeholder="What needs doing? (Press Enter to add)" required>
@@ -623,18 +693,20 @@
         <option value="low">Low Priority</option>
         <option value="none">No Priority</option>
       </select>
-      <input type="text" id="qaTags" class="qa-tags-input" placeholder="Tags (e.g. work, errands)">
+      <input type="text" id="qaCategory" class="qa-cat-input" list="categoryDatalist" placeholder="Category (e.g. House)" oninput="renderQuickAddSuggestions()">
+      <datalist id="categoryDatalist"></datalist>
+      <input type="text" id="qaSubcategories" class="qa-sub-input" placeholder="Subcategories (comma-separated)">
       <button type="submit" class="btn btn-primary">+ Add Task</button>
     </form>
-    <div class="qa-existing-tags" id="qaTagSuggestions"></div>
+    <div class="qa-suggestions" id="qaSuggestions"></div>
   </section>
 
-  <!-- VIEW SWITCHER & DYNAMIC TAG FILTER -->
+  <!-- VIEW SWITCHER & HIERARCHICAL FILTER BAR -->
   <section class="controls-bar">
     <div class="view-tabs">
       <div class="tab-group">
         <button class="view-tab active" data-view="priority" onclick="setView('priority')">By Priority</button>
-        <button class="view-tab" data-view="tags" onclick="setView('tags')">Grouped by Tags</button>
+        <button class="view-tab" data-view="categories" onclick="setView('categories')">By Category</button>
         <button class="view-tab" data-view="all" onclick="setView('all')">All / Flat</button>
       </div>
       <div class="sort-wrap" id="flatSortWrap" style="display:none;">
@@ -646,7 +718,8 @@
         </select>
       </div>
     </div>
-    <div class="tag-filter-bar" id="tagFilterBar"></div>
+    <div class="filter-bar" id="catFilterBar"></div>
+    <div class="subfilter-bar" id="subcatFilterBar" style="display:none;"></div>
   </section>
 
   <!-- TASK CONTAINER -->
@@ -672,8 +745,12 @@
       </select>
     </div>
     <div class="form-group">
-      <label for="editTags">Tags (comma or space separated)</label>
-      <input type="text" id="editTags" class="form-control" placeholder="e.g. work, personal">
+      <label for="editCategory">Parent Category (single)</label>
+      <input type="text" id="editCategory" class="form-control" list="categoryDatalist" placeholder="e.g. House">
+    </div>
+    <div class="form-group">
+      <label for="editSubcategories">Subcategories (comma-separated, optional)</label>
+      <input type="text" id="editSubcategories" class="form-control" placeholder="e.g. Guest Bedroom, Lighting">
     </div>
     <div class="form-group">
       <label for="editNotes">Notes (optional)</label>
@@ -732,7 +809,8 @@ let D = {
 };
 
 let currentView = 'priority';
-let selectedTagFilter = 'ALL';
+let selectedCategoryFilter = 'ALL';
+let selectedSubcategoryFilter = 'ALL';
 let collapsedSections = {};
 let pinBuffer = '';
 let isSettingNewPin = false;
@@ -772,13 +850,31 @@ function updateThemeButton(theme) {
   if (btn) btn.textContent = theme === 'dark' ? '☀️' : '🌙';
 }
 
+function normalizeTaskSchema(t) {
+  return {
+    id: t.id || generateId(),
+    title: t.title || '',
+    priority: t.priority || 'medium',
+    category: typeof t.category === 'string' ? t.category.trim() : '',
+    subcategories: Array.isArray(t.subcategories) ? t.subcategories.filter(Boolean) : [],
+    notes: t.notes || '',
+    pinned: !!t.pinned,
+    completed: !!t.completed,
+    createdAt: t.createdAt || Date.now(),
+    completedAt: t.completedAt || null
+  };
+}
+
 function loadLocalData() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
       if (parsed && Array.isArray(parsed.tasks)) {
-        D = parsed;
+        D = {
+          tasks: parsed.tasks.map(normalizeTaskSchema),
+          updatedAt: parsed.updatedAt || 0
+        };
       }
     }
   } catch (e) {
@@ -885,14 +981,18 @@ function lockApp() {
   setupPinScreen();
 }
 
-// ==================== TAG PARSING & DYNAMIC TAGS ====================
-function parseTags(rawInput) {
+// ==================== CATEGORY & SUBCATEGORY HELPERS ====================
+function cleanLabel(str) {
+  return String(str || '').replace(/^#+/, '').trim();
+}
+
+function parseSubcategories(rawInput) {
   if (!rawInput || typeof rawInput !== 'string') return [];
-  const parts = rawInput.split(/[,\s]+/);
+  const parts = rawInput.split(',');
   const seen = new Set();
   const clean = [];
   for (let part of parts) {
-    part = part.replace(/^#+/, '').trim();
+    part = cleanLabel(part);
     if (!part) continue;
     const lower = part.toLowerCase();
     if (!seen.has(lower)) {
@@ -903,25 +1003,51 @@ function parseTags(rawInput) {
   return clean;
 }
 
-function getAllUniqueTags() {
+function getAllCategories() {
   const map = new Map();
   D.tasks.forEach(t => {
-    (t.tags || []).forEach(tag => {
-      const key = tag.toLowerCase();
-      if (!map.has(key)) map.set(key, tag);
-    });
+    const cat = cleanLabel(t.category);
+    if (cat) {
+      const key = cat.toLowerCase();
+      if (!map.has(key)) map.set(key, cat);
+    }
   });
   return Array.from(map.values()).sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
 }
 
-function appendTagToQuickAdd(tag) {
-  const input = document.getElementById('qaTags');
-  const existing = parseTags(input.value);
-  if (!existing.some(t => t.toLowerCase() === tag.toLowerCase())) {
-    existing.push(tag);
-    input.value = existing.join(', ');
+function getSubcategoriesForCategory(categoryName) {
+  const target = cleanLabel(categoryName).toLowerCase();
+  if (!target) return [];
+  const map = new Map();
+  D.tasks.forEach(t => {
+    if (cleanLabel(t.category).toLowerCase() === target) {
+      (t.subcategories || []).forEach(sub => {
+        const cleanSub = cleanLabel(sub);
+        if (cleanSub) {
+          const key = cleanSub.toLowerCase();
+          if (!map.has(key)) map.set(key, cleanSub);
+        }
+      });
+    }
+  });
+  return Array.from(map.values()).sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
+}
+
+function selectQuickAddCategory(cat) {
+  const catInput = document.getElementById('qaCategory');
+  catInput.value = cat;
+  renderQuickAddSuggestions();
+  document.getElementById('qaSubcategories').focus();
+}
+
+function appendQuickAddSubcategory(sub) {
+  const subInput = document.getElementById('qaSubcategories');
+  const existing = parseSubcategories(subInput.value);
+  if (!existing.some(s => s.toLowerCase() === sub.toLowerCase())) {
+    existing.push(sub);
+    subInput.value = existing.join(', ');
   }
-  input.focus();
+  subInput.focus();
 }
 
 // ==================== TASK CRUD ====================
@@ -933,16 +1059,21 @@ function handleQuickAdd(e) {
   e.preventDefault();
   const titleEl = document.getElementById('qaTitle');
   const prioEl = document.getElementById('qaPriority');
-  const tagsEl = document.getElementById('qaTags');
+  const catEl = document.getElementById('qaCategory');
+  const subEl = document.getElementById('qaSubcategories');
 
   const title = titleEl.value.trim();
   if (!title) return;
+
+  const category = cleanLabel(catEl.value);
+  const subcategories = category ? parseSubcategories(subEl.value) : parseSubcategories(subEl.value);
 
   const newTask = {
     id: generateId(),
     title: title,
     priority: prioEl.value || 'medium',
-    tags: parseTags(tagsEl.value),
+    category: category,
+    subcategories: subcategories,
     notes: '',
     pinned: false,
     completed: false,
@@ -952,7 +1083,7 @@ function handleQuickAdd(e) {
 
   D.tasks.unshift(newTask);
   titleEl.value = '';
-  tagsEl.value = '';
+  subEl.value = '';
   saveLocalData();
   render();
 }
@@ -993,7 +1124,8 @@ function openEditModal(id) {
   document.getElementById('editId').value = task.id;
   document.getElementById('editTitle').value = task.title;
   document.getElementById('editPriority').value = task.priority || 'medium';
-  document.getElementById('editTags').value = (task.tags || []).join(', ');
+  document.getElementById('editCategory').value = task.category || '';
+  document.getElementById('editSubcategories').value = (task.subcategories || []).join(', ');
   document.getElementById('editNotes').value = task.notes || '';
   document.getElementById('editModal').classList.add('open');
 }
@@ -1011,7 +1143,8 @@ function saveEditModal() {
 
   task.title = title;
   task.priority = document.getElementById('editPriority').value;
-  task.tags = parseTags(document.getElementById('editTags').value);
+  task.category = cleanLabel(document.getElementById('editCategory').value);
+  task.subcategories = parseSubcategories(document.getElementById('editSubcategories').value);
   task.notes = document.getElementById('editNotes').value.trim();
 
   saveLocalData();
@@ -1029,8 +1162,15 @@ function setView(view) {
   render();
 }
 
-function setTagFilter(tag) {
-  selectedTagFilter = tag;
+function setCategoryFilter(cat) {
+  selectedCategoryFilter = cat;
+  selectedSubcategoryFilter = 'ALL';
+  render();
+}
+
+function setSubcategoryFilter(cat, sub) {
+  selectedCategoryFilter = cat;
+  selectedSubcategoryFilter = sub;
   render();
 }
 
@@ -1056,22 +1196,38 @@ function sortTasks(tasks, mode = 'priority') {
 
 function getFilteredTasks() {
   const query = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
-  const allTags = getAllUniqueTags();
-  if (selectedTagFilter !== 'ALL' && !allTags.some(t => t.toLowerCase() === selectedTagFilter.toLowerCase())) {
-    selectedTagFilter = 'ALL';
+  const allCats = getAllCategories();
+
+  if (selectedCategoryFilter !== 'ALL' && !allCats.some(c => c.toLowerCase() === selectedCategoryFilter.toLowerCase())) {
+    selectedCategoryFilter = 'ALL';
+    selectedSubcategoryFilter = 'ALL';
+  }
+
+  if (selectedCategoryFilter !== 'ALL' && selectedSubcategoryFilter !== 'ALL') {
+    const validSubs = getSubcategoriesForCategory(selectedCategoryFilter);
+    if (!validSubs.some(s => s.toLowerCase() === selectedSubcategoryFilter.toLowerCase())) {
+      selectedSubcategoryFilter = 'ALL';
+    }
   }
 
   return D.tasks.filter(t => {
-    if (selectedTagFilter !== 'ALL') {
-      const hasTag = (t.tags || []).some(tag => tag.toLowerCase() === selectedTagFilter.toLowerCase());
-      if (!hasTag) return false;
+    if (selectedCategoryFilter !== 'ALL') {
+      if (cleanLabel(t.category).toLowerCase() !== selectedCategoryFilter.toLowerCase()) {
+        return false;
+      }
+      if (selectedSubcategoryFilter !== 'ALL') {
+        const hasSub = (t.subcategories || []).some(s => s.toLowerCase() === selectedSubcategoryFilter.toLowerCase());
+        if (!hasSub) return false;
+      }
     }
+
     if (query) {
       const cleanQ = query.replace(/^#+/, '');
       const inTitle = t.title.toLowerCase().includes(cleanQ);
       const inNotes = (t.notes || '').toLowerCase().includes(cleanQ);
-      const inTags = (t.tags || []).some(tag => tag.toLowerCase().includes(cleanQ));
-      if (!inTitle && !inNotes && !inTags) return false;
+      const inCat = (t.category || '').toLowerCase().includes(cleanQ);
+      const inSubs = (t.subcategories || []).some(s => s.toLowerCase().includes(cleanQ));
+      if (!inTitle && !inNotes && !inCat && !inSubs) return false;
     }
     return true;
   });
@@ -1087,7 +1243,9 @@ function escapeHtml(str) {
 }
 
 function render() {
-  renderTagBars();
+  renderQuickAddSuggestions();
+  renderFilterBars();
+
   const container = document.getElementById('taskContainer');
   const filtered = getFilteredTasks();
   const active = filtered.filter(t => !t.completed);
@@ -1114,32 +1272,8 @@ function render() {
         html += renderSection('prio_' + prio, PRIORITY_LABELS[prio] + ' Priority', group);
       }
     });
-  } else if (currentView === 'tags') {
-    const tagMap = new Map();
-    const untagged = [];
-    active.forEach(t => {
-      if (!t.tags || t.tags.length === 0) {
-        untagged.push(t);
-      } else {
-        t.tags.forEach(tag => {
-          const key = tag.toLowerCase();
-          if (!tagMap.has(key)) tagMap.set(key, { label: tag, tasks: [] });
-          tagMap.get(key).tasks.push(t);
-        });
-      }
-    });
-
-    const sortedGroups = Array.from(tagMap.values()).sort((a, b) =>
-      a.label.localeCompare(b.label, undefined, { sensitivity: 'base' })
-    );
-
-    sortedGroups.forEach(g => {
-      html += renderSection('tag_' + g.label.toLowerCase(), '#' + g.label, sortTasks(g.tasks, 'priority'));
-    });
-
-    if (untagged.length > 0) {
-      html += renderSection('tag_untagged', 'Untagged', sortTasks(untagged, 'priority'));
-    }
+  } else if (currentView === 'categories') {
+    html += renderCategoryHierarchyView(active);
   } else {
     const mode = document.getElementById('flatSortSelect')?.value || 'priority';
     const sorted = sortTasks(active, mode);
@@ -1155,28 +1289,165 @@ function render() {
   container.innerHTML = html;
 }
 
-function renderTagBars() {
-  const uniqueTags = getAllUniqueTags();
+function renderCategoryHierarchyView(activeTasks) {
+  const catMap = new Map();
+  const uncategorized = [];
 
-  // Quick-add tag suggestions
-  const sugWrap = document.getElementById('qaTagSuggestions');
-  if (uniqueTags.length === 0) {
-    sugWrap.innerHTML = '<span>No tags yet — type any tag name above when adding a task to create it.</span>';
-  } else {
-    sugWrap.innerHTML = '<span>Your tags:</span>' + uniqueTags.map(tag =>
-      `<button type="button" class="tag-suggestion" onclick="appendTagToQuickAdd('${escapeHtml(tag)}')">#${escapeHtml(tag)}</button>`
-    ).join('');
+  activeTasks.forEach(t => {
+    const cat = cleanLabel(t.category);
+    if (!cat) {
+      uncategorized.push(t);
+    } else {
+      const key = cat.toLowerCase();
+      if (!catMap.has(key)) catMap.set(key, { label: cat, tasks: [] });
+      catMap.get(key).tasks.push(t);
+    }
+  });
+
+  const sortedCats = Array.from(catMap.values()).sort((a, b) =>
+    a.label.localeCompare(b.label, undefined, { sensitivity: 'base' })
+  );
+
+  let html = '';
+
+  sortedCats.forEach(group => {
+    const secKey = 'cat_' + group.label.toLowerCase();
+    const isCollapsed = !!collapsedSections[secKey];
+    const arrow = isCollapsed ? '▶' : '▼';
+
+    // Split parent category tasks into: direct (no subcategories) and grouped by subcategory
+    const directTasks = sortTasks(
+      group.tasks.filter(t => !t.subcategories || t.subcategories.length === 0),
+      'priority'
+    );
+
+    const subMap = new Map();
+    group.tasks.forEach(t => {
+      (t.subcategories || []).forEach(sub => {
+        const cleanSub = cleanLabel(sub);
+        if (!cleanSub) return;
+        const sKey = cleanSub.toLowerCase();
+        if (!subMap.has(sKey)) subMap.set(sKey, { label: cleanSub, tasks: [] });
+        subMap.get(sKey).tasks.push(t);
+      });
+    });
+
+    const sortedSubs = Array.from(subMap.values()).sort((a, b) =>
+      a.label.localeCompare(b.label, undefined, { sensitivity: 'base' })
+    );
+
+    let bodyHtml = '';
+    if (!isCollapsed) {
+      if (directTasks.length > 0) {
+        bodyHtml += `<div class="task-list">${directTasks.map(t => renderTaskItem(t)).join('')}</div>`;
+      }
+      if (sortedSubs.length > 0) {
+        bodyHtml += `<div class="nested-group">`;
+        sortedSubs.forEach(subGroup => {
+          const subKey = `sub_${group.label.toLowerCase()}_${subGroup.label.toLowerCase()}`;
+          const subCollapsed = !!collapsedSections[subKey];
+          const subArrow = subCollapsed ? '▶' : '▼';
+          const subTasksSorted = sortTasks(subGroup.tasks, 'priority');
+
+          bodyHtml += `
+            <div>
+              <div class="sub-section-header" onclick="toggleSection('${escapeHtml(subKey)}')">
+                <div class="sub-title-wrap">
+                  <span>${subArrow}</span>
+                  <span>↳ ${escapeHtml(subGroup.label)}</span>
+                  <span class="count-badge">${subTasksSorted.length}</span>
+                </div>
+              </div>
+              ${!subCollapsed ? `<div class="task-list">${subTasksSorted.map(t => renderTaskItem(t)).join('')}</div>` : ''}
+            </div>
+          `;
+        });
+        bodyHtml += `</div>`;
+      }
+    }
+
+    html += `
+      <div class="section-block">
+        <div class="section-header" onclick="toggleSection('${escapeHtml(secKey)}')">
+          <div class="section-title-wrap">
+            <span>${arrow}</span>
+            <span>${escapeHtml(group.label)}</span>
+            <span class="count-badge">${group.tasks.length}</span>
+          </div>
+        </div>
+        ${bodyHtml}
+      </div>
+    `;
+  });
+
+  if (uncategorized.length > 0) {
+    html += renderSection('cat_uncategorized', 'Uncategorized', sortTasks(uncategorized, 'priority'));
   }
 
-  // Top filter bar
-  const filterWrap = document.getElementById('tagFilterBar');
-  let pills = `<span class="filter-label">FILTER:</span>`;
-  pills += `<button class="filter-pill ${selectedTagFilter === 'ALL' ? 'active' : ''}" onclick="setTagFilter('ALL')">All</button>`;
-  uniqueTags.forEach(tag => {
-    const isAct = selectedTagFilter.toLowerCase() === tag.toLowerCase();
-    pills += `<button class="filter-pill ${isAct ? 'active' : ''}" onclick="setTagFilter('${escapeHtml(tag)}')">#${escapeHtml(tag)}</button>`;
+  return html;
+}
+
+function renderQuickAddSuggestions() {
+  const cats = getAllCategories();
+  const datalist = document.getElementById('categoryDatalist');
+  if (datalist) {
+    datalist.innerHTML = cats.map(c => `<option value="${escapeHtml(c)}">`).join('');
+  }
+
+  const sugWrap = document.getElementById('qaSuggestions');
+  if (!sugWrap) return;
+
+  const typedCat = cleanLabel(document.getElementById('qaCategory')?.value || '');
+  const subsForTypedCat = typedCat ? getSubcategoriesForCategory(typedCat) : [];
+
+  if (cats.length === 0) {
+    sugWrap.innerHTML = `<div class="qa-sug-row"><span>No categories yet — type a parent category (e.g. <strong>House</strong>) and optional subcategories (e.g. <strong>Guest Bedroom</strong>) above.</span></div>`;
+    return;
+  }
+
+  let html = `<div class="qa-sug-row"><span>Categories:</span>` +
+    cats.map(c => `<button type="button" class="cat-suggestion" onclick="selectQuickAddCategory('${escapeHtml(c)}')">${escapeHtml(c)}</button>`).join('') +
+    `</div>`;
+
+  if (typedCat && subsForTypedCat.length > 0) {
+    html += `<div class="qa-sug-row"><span>↳ ${escapeHtml(typedCat)} subcategories:</span>` +
+      subsForTypedCat.map(s => `<button type="button" class="cat-suggestion sub" onclick="appendQuickAddSubcategory('${escapeHtml(s)}')">+ ${escapeHtml(s)}</button>`).join('') +
+      `</div>`;
+  }
+
+  sugWrap.innerHTML = html;
+}
+
+function renderFilterBars() {
+  const cats = getAllCategories();
+  const catBar = document.getElementById('catFilterBar');
+  const subBar = document.getElementById('subcatFilterBar');
+
+  let catHtml = `<span class="filter-label">Category:</span>`;
+  catHtml += `<button class="filter-pill ${selectedCategoryFilter === 'ALL' ? 'active' : ''}" onclick="setCategoryFilter('ALL')">All</button>`;
+  cats.forEach(c => {
+    const isAct = selectedCategoryFilter.toLowerCase() === c.toLowerCase();
+    catHtml += `<button class="filter-pill ${isAct ? 'active' : ''}" onclick="setCategoryFilter('${escapeHtml(c)}')">${escapeHtml(c)}</button>`;
   });
-  filterWrap.innerHTML = pills;
+  catBar.innerHTML = catHtml;
+
+  if (selectedCategoryFilter !== 'ALL') {
+    const subs = getSubcategoriesForCategory(selectedCategoryFilter);
+    if (subs.length > 0) {
+      subBar.style.display = 'flex';
+      let subHtml = `<span class="filter-label">↳ ${escapeHtml(selectedCategoryFilter)}:</span>`;
+      subHtml += `<button class="filter-pill sub-pill ${selectedSubcategoryFilter === 'ALL' ? 'active' : ''}" onclick="setSubcategoryFilter('${escapeHtml(selectedCategoryFilter)}', 'ALL')">All ${escapeHtml(selectedCategoryFilter)}</button>`;
+      subs.forEach(s => {
+        const isSubAct = selectedSubcategoryFilter.toLowerCase() === s.toLowerCase();
+        subHtml += `<button class="filter-pill sub-pill ${isSubAct ? 'active' : ''}" onclick="setSubcategoryFilter('${escapeHtml(selectedCategoryFilter)}', '${escapeHtml(s)}')">${escapeHtml(s)}</button>`;
+      });
+      subBar.innerHTML = subHtml;
+    } else {
+      subBar.style.display = 'none';
+    }
+  } else {
+    subBar.style.display = 'none';
+  }
 }
 
 function renderSection(key, title, tasks, isCompletedSection = false) {
@@ -1208,9 +1479,15 @@ function renderSection(key, title, tasks, isCompletedSection = false) {
 
 function renderTaskItem(t) {
   const prio = t.priority || 'none';
-  const tagsHtml = (t.tags || []).map(tag =>
-    `<span class="task-tag" onclick="setTagFilter('${escapeHtml(tag)}')">#${escapeHtml(tag)}</span>`
-  ).join('');
+  const catHtml = t.category
+    ? `<span class="cat-badge" onclick="setCategoryFilter('${escapeHtml(t.category)}')">${escapeHtml(t.category)}</span>`
+    : '';
+  const subsHtml = (t.subcategories || []).map(sub => {
+    const clickAttr = t.category
+      ? `onclick="setSubcategoryFilter('${escapeHtml(t.category)}', '${escapeHtml(sub)}')"`
+      : '';
+    return `<span class="subcat-badge" ${clickAttr}>↳ ${escapeHtml(sub)}</span>`;
+  }).join('');
   const notesHtml = t.notes ? `<div class="task-notes">${escapeHtml(t.notes)}</div>` : '';
 
   return `
@@ -1220,7 +1497,8 @@ function renderTaskItem(t) {
         <div class="task-top">
           <span class="task-title">${escapeHtml(t.title)}</span>
           <span class="prio-badge prio-${prio}">${PRIORITY_LABELS[prio]}</span>
-          ${tagsHtml}
+          ${catHtml}
+          ${subsHtml}
         </div>
         ${notesHtml}
       </div>
@@ -1380,7 +1658,10 @@ async function syncWithDrive(forcePull = false) {
 
       if (remoteData && Array.isArray(remoteData.tasks)) {
         if (forcePull || (remoteData.updatedAt || 0) > (D.updatedAt || 0)) {
-          D = remoteData;
+          D = {
+            tasks: remoteData.tasks.map(normalizeTaskSchema),
+            updatedAt: remoteData.updatedAt || Date.now()
+          };
           saveLocalData(false);
           render();
           setSyncStatus('ok', 'Synced');
