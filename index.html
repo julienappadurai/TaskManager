@@ -140,7 +140,7 @@
   #app {
     max-width: 960px;
     margin: 0 auto;
-    padding: 20px 16px 80px;
+    padding: 20px 16px 96px;
     display: none;
   }
 
@@ -156,6 +156,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
+    flex-wrap: wrap;
   }
   .brand-icon {
     width: 34px;
@@ -170,6 +171,19 @@
     font-size: 1.05rem;
   }
   .brand h1 { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em; }
+  .done-today-pill {
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--ok-bg);
+    color: var(--ok);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    transition: transform 0.2s;
+  }
+  .done-today-pill.bump {
+    animation: popScale 0.35s ease;
+  }
   .header-actions {
     display: flex;
     align-items: center;
@@ -183,7 +197,7 @@
     padding: 7px 12px;
     border-radius: var(--radius-sm);
     font-size: 0.875rem;
-    width: 210px;
+    width: 200px;
     outline: none;
   }
   .search-input:focus { border-color: var(--primary); }
@@ -476,6 +490,7 @@
     gap: 6px;
   }
   .task-item {
+    position: relative;
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius-sm);
@@ -483,11 +498,37 @@
     display: flex;
     align-items: flex-start;
     gap: 10px;
-    transition: border-color 0.15s, background 0.15s;
+    transition: border-color 0.15s, background 0.15s, transform 0.25s, opacity 0.25s;
   }
   .task-item:hover { border-color: var(--text-muted); background: var(--surface-hover); }
   .task-item.completed { opacity: 0.62; }
   .task-item.completed .task-title { text-decoration: line-through; color: var(--text-muted); }
+
+  /* Completion Feedback Animation */
+  .task-item.completing-flash {
+    background: var(--ok-bg) !important;
+    border-color: var(--ok) !important;
+    transform: scale(1.012);
+  }
+  .float-spark {
+    position: absolute;
+    left: 14px;
+    top: 2px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: var(--ok);
+    pointer-events: none;
+    animation: floatUpFade 0.65s ease-out forwards;
+  }
+  @keyframes floatUpFade {
+    0% { opacity: 1; transform: translateY(0) scale(0.9); }
+    100% { opacity: 0; transform: translateY(-22px) scale(1.15); }
+  }
+  @keyframes popScale {
+    0% { transform: scale(1); }
+    45% { transform: scale(1.14); }
+    100% { transform: scale(1); }
+  }
 
   .task-check {
     width: 19px;
@@ -579,6 +620,76 @@
     font-size: 0.9rem;
   }
 
+  /* Micro-Reward & Undo Toast */
+  .reward-toast {
+    position: fixed;
+    bottom: 22px;
+    left: 50%;
+    transform: translateX(-50%) translateY(90px);
+    background: var(--surface);
+    border: 1px solid var(--ok);
+    color: var(--text);
+    padding: 11px 16px;
+    border-radius: 999px;
+    box-shadow: var(--shadow);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    z-index: 950;
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s;
+    max-width: calc(100vw - 32px);
+    font-size: 0.88rem;
+  }
+  .reward-toast.show {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .reward-toast-msg {
+    font-weight: 600;
+    color: var(--text);
+  }
+  .undo-btn {
+    background: var(--ok-bg);
+    border: 1px solid var(--ok);
+    color: var(--ok);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all 0.15s;
+  }
+  .undo-btn:hover {
+    background: var(--ok);
+    color: #fff;
+  }
+
+  /* Lightweight Confetti Overlay */
+  #confettiLayer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 960;
+  }
+  .confetti-piece {
+    position: absolute;
+    width: 8px;
+    height: 12px;
+    border-radius: 2px;
+    top: -16px;
+    animation: confettiFall linear forwards;
+  }
+  @keyframes confettiFall {
+    0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+    85% { opacity: 1; }
+    100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+  }
+
   /* Modal */
   .modal-backdrop {
     position: fixed;
@@ -629,7 +740,7 @@
   }
 
   @media (max-width: 640px) {
-    .search-input { width: 150px; }
+    .search-input { width: 145px; }
     .qa-title { flex-basis: 100%; }
   }
 </style>
@@ -670,6 +781,7 @@
     <div class="brand">
       <div class="brand-icon">✓</div>
       <h1>Task Manager</h1>
+      <span class="done-today-pill" id="doneTodayPill">Done Today: 0</span>
     </div>
     <div class="header-actions">
       <input type="text" id="searchInput" class="search-input" placeholder="Search tasks or categories..." oninput="render()">
@@ -677,13 +789,14 @@
         <span class="sync-dot"></span>
         <span id="syncText">Drive Sync</span>
       </button>
+      <button class="btn" onclick="toggleSound()" id="soundBtn" title="Toggle Completion Sound">🔊</button>
       <button class="btn" onclick="toggleTheme()" id="themeBtn" title="Toggle Light/Dark Mode">☀️</button>
       <button class="btn" onclick="openSettingsModal()" title="Settings & PIN">⚙️</button>
       <button class="btn" onclick="lockApp()" title="Lock App">🔒</button>
     </div>
   </header>
 
-  <!-- QUICK ADD (OPTION B: Separate Category + Subcategories) -->
+  <!-- QUICK ADD -->
   <section class="quick-add">
     <form class="qa-row" onsubmit="handleQuickAdd(event)">
       <input type="text" id="qaTitle" class="qa-title" placeholder="What needs doing? (Press Enter to add)" required>
@@ -725,6 +838,15 @@
   <!-- TASK CONTAINER -->
   <main id="taskContainer"></main>
 </div>
+
+<!-- MICRO-REWARD & UNDO TOAST -->
+<div class="reward-toast" id="rewardToast" role="status" aria-live="polite">
+  <span class="reward-toast-msg" id="rewardToastMsg">Nice work!</span>
+  <button type="button" class="undo-btn" id="rewardUndoBtn" onclick="undoLastCompletion()">Undo</button>
+</div>
+
+<!-- CONFETTI LAYER -->
+<div id="confettiLayer"></div>
 
 <!-- EDIT TASK MODAL -->
 <div class="modal-backdrop" id="editModal">
@@ -799,6 +921,7 @@ const SCOPES = 'https://www.googleapis.com/auth/drive.file';
 const STORAGE_KEY = 'task_manager_data_v1';
 const PIN_KEY = 'task_manager_pin_v1';
 const THEME_KEY = 'task_manager_theme_v1';
+const SOUND_KEY = 'task_manager_sound_v1';
 
 const PRIORITY_WEIGHT = { high: 1, medium: 2, low: 3, none: 4 };
 const PRIORITY_LABELS = { high: 'High', medium: 'Medium', low: 'Low', none: 'No Priority' };
@@ -815,6 +938,12 @@ let collapsedSections = {};
 let pinBuffer = '';
 let isSettingNewPin = false;
 let confirmPinBuffer = '';
+let soundEnabled = true;
+
+// Micro-reward & Undo state
+let lastCompletedTaskId = null;
+let lastCompletedWasPinned = false;
+let toastTimer = null;
 
 // Google Drive state
 let tokenClient = null;
@@ -826,6 +955,7 @@ let syncTimer = null;
 // ==================== INITIALIZATION ====================
 function init() {
   loadTheme();
+  loadSoundSetting();
   loadLocalData();
   setupPinScreen();
   initGoogleApis();
@@ -848,6 +978,24 @@ function toggleTheme() {
 function updateThemeButton(theme) {
   const btn = document.getElementById('themeBtn');
   if (btn) btn.textContent = theme === 'dark' ? '☀️' : '🌙';
+}
+
+function loadSoundSetting() {
+  const saved = localStorage.getItem(SOUND_KEY);
+  soundEnabled = saved === null ? true : saved === 'true';
+  updateSoundButton();
+}
+
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  localStorage.setItem(SOUND_KEY, String(soundEnabled));
+  updateSoundButton();
+  if (soundEnabled) playRewardChime(false);
+}
+
+function updateSoundButton() {
+  const btn = document.getElementById('soundBtn');
+  if (btn) btn.textContent = soundEnabled ? '🔊' : '🔇';
 }
 
 function normalizeTaskSchema(t) {
@@ -1050,6 +1198,138 @@ function appendQuickAddSubcategory(sub) {
   subInput.focus();
 }
 
+// ==================== COMPLETION FEEDBACK & MICRO-REWARDS ====================
+function getDoneTodayCount() {
+  const startOfDay = new Date();
+  startOfDay.setHours(0, 0, 0, 0);
+  const cutoff = startOfDay.getTime();
+  return D.tasks.filter(t => t.completed && (t.completedAt || 0) >= cutoff).length;
+}
+
+function playRewardChime(isMilestone = false) {
+  if (!soundEnabled) return;
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const now = ctx.currentTime;
+    const notes = isMilestone ? [523.25, 659.25, 783.99, 1046.5] : [587.33, 880];
+    notes.forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now + idx * 0.075);
+      gain.gain.setValueAtTime(0.001, now + idx * 0.075);
+      gain.gain.exponentialRampToValueAtTime(0.12, now + idx * 0.075 + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.075 + 0.28);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + idx * 0.075);
+      osc.stop(now + idx * 0.075 + 0.3);
+    });
+  } catch (_) {}
+}
+
+function triggerConfettiBurst() {
+  const layer = document.getElementById('confettiLayer');
+  if (!layer || !layer.appendChild) return;
+  const colors = ['#10b981', '#6366f1', '#06b6d4', '#f59e0b', '#ec4899'];
+  for (let i = 0; i < 36; i++) {
+    const piece = document.createElement('div');
+    piece.className = 'confetti-piece';
+    piece.style.left = Math.random() * 100 + 'vw';
+    piece.style.backgroundColor = colors[i % colors.length];
+    piece.style.animationDuration = (1.1 + Math.random() * 0.9) + 's';
+    piece.style.animationDelay = (Math.random() * 0.15) + 's';
+    layer.appendChild(piece);
+    setTimeout(() => { if (piece.parentNode) piece.parentNode.removeChild(piece); }, 2300);
+  }
+}
+
+function detectClearedMilestones(completedTask) {
+  const clearedNames = [];
+  const cat = cleanLabel(completedTask.category);
+  if (cat) {
+    // Check if any subcategory on this task now has 0 remaining active tasks in this parent category
+    (completedTask.subcategories || []).forEach(sub => {
+      const cleanSub = cleanLabel(sub);
+      if (!cleanSub) return;
+      const remainingInSub = D.tasks.filter(t =>
+        !t.completed &&
+        cleanLabel(t.category).toLowerCase() === cat.toLowerCase() &&
+        (t.subcategories || []).some(s => cleanLabel(s).toLowerCase() === cleanSub.toLowerCase())
+      );
+      if (remainingInSub.length === 0) {
+        clearedNames.push(`${cat} → ${cleanSub}`);
+      }
+    });
+
+    // Check if entire parent category now has 0 remaining active tasks
+    const remainingInCat = D.tasks.filter(t =>
+      !t.completed &&
+      cleanLabel(t.category).toLowerCase() === cat.toLowerCase()
+    );
+    if (remainingInCat.length === 0) {
+      clearedNames.push(cat);
+    }
+  }
+  return clearedNames;
+}
+
+function buildRewardMessage(task, clearedMilestones, doneToday) {
+  if (clearedMilestones.length > 0) {
+    return `🎉 ${clearedMilestones[0]} cleared! (${doneToday} done today)`;
+  }
+  if (task.priority === 'high') {
+    return `🔥 High-priority task crushed! (${doneToday} done today)`;
+  }
+  const phrases = [
+    '✨ Nice work!',
+    '✅ Task knocked out!',
+    '⚡ Momentum building!',
+    '🙌 One step closer!'
+  ];
+  const pick = phrases[doneToday % phrases.length];
+  return `${pick} (${doneToday} done today)`;
+}
+
+function showRewardToast(message, canUndo = true) {
+  const toast = document.getElementById('rewardToast');
+  const msgEl = document.getElementById('rewardToastMsg');
+  const undoBtn = document.getElementById('rewardUndoBtn');
+  if (!toast || !msgEl) return;
+
+  msgEl.textContent = message;
+  if (undoBtn) undoBtn.style.display = canUndo ? 'inline-block' : 'none';
+  toast.classList.add('show');
+
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('show');
+  }, 5000);
+}
+
+function hideRewardToast() {
+  const toast = document.getElementById('rewardToast');
+  if (toast) toast.classList.remove('show');
+  clearTimeout(toastTimer);
+}
+
+function undoLastCompletion() {
+  if (!lastCompletedTaskId) return;
+  const task = D.tasks.find(t => t.id === lastCompletedTaskId);
+  if (task && task.completed) {
+    task.completed = false;
+    task.completedAt = null;
+    if (lastCompletedWasPinned) task.pinned = true;
+    saveLocalData();
+    render();
+  }
+  lastCompletedTaskId = null;
+  lastCompletedWasPinned = false;
+  hideRewardToast();
+}
+
 // ==================== TASK CRUD ====================
 function generateId() {
   return 't_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
@@ -1066,7 +1346,7 @@ function handleQuickAdd(e) {
   if (!title) return;
 
   const category = cleanLabel(catEl.value);
-  const subcategories = category ? parseSubcategories(subEl.value) : parseSubcategories(subEl.value);
+  const subcategories = parseSubcategories(subEl.value);
 
   const newTask = {
     id: generateId(),
@@ -1088,14 +1368,61 @@ function handleQuickAdd(e) {
   render();
 }
 
+function finalizeTaskCompletion(id) {
+  const task = D.tasks.find(t => t.id === id);
+  if (!task || task.completed) return;
+
+  lastCompletedTaskId = task.id;
+  lastCompletedWasPinned = !!task.pinned;
+
+  task.completed = true;
+  task.completedAt = Date.now();
+  task.pinned = false;
+
+  const clearedMilestones = detectClearedMilestones(task);
+  const isMilestone = clearedMilestones.length > 0;
+  const doneToday = getDoneTodayCount();
+
+  playRewardChime(isMilestone);
+  if (isMilestone) triggerConfettiBurst();
+
+  saveLocalData();
+  render();
+
+  const pill = document.getElementById('doneTodayPill');
+  if (pill) {
+    pill.classList.remove('bump');
+    void pill.offsetWidth;
+    pill.classList.add('bump');
+  }
+
+  showRewardToast(buildRewardMessage(task, clearedMilestones, doneToday), true);
+}
+
 function toggleTaskComplete(id) {
   const task = D.tasks.find(t => t.id === id);
   if (!task) return;
-  task.completed = !task.completed;
-  task.completedAt = task.completed ? Date.now() : null;
-  if (task.completed) task.pinned = false;
-  saveLocalData();
-  render();
+
+  if (!task.completed) {
+    const rowEl = document.querySelector(`[data-task-id="${id}"]`);
+    if (rowEl && rowEl.classList) {
+      rowEl.classList.add('completing-flash');
+      if (document.createElement && rowEl.appendChild) {
+        const spark = document.createElement('span');
+        spark.className = 'float-spark';
+        spark.textContent = '+1';
+        rowEl.appendChild(spark);
+      }
+      setTimeout(() => finalizeTaskCompletion(id), 230);
+    } else {
+      finalizeTaskCompletion(id);
+    }
+  } else {
+    task.completed = false;
+    task.completedAt = null;
+    saveLocalData();
+    render();
+  }
 }
 
 function toggleTaskPin(id) {
@@ -1108,12 +1435,18 @@ function toggleTaskPin(id) {
 
 function deleteTask(id) {
   D.tasks = D.tasks.filter(t => t.id !== id);
+  if (lastCompletedTaskId === id) {
+    lastCompletedTaskId = null;
+    hideRewardToast();
+  }
   saveLocalData();
   render();
 }
 
 function clearCompletedTasks() {
   D.tasks = D.tasks.filter(t => !t.completed);
+  lastCompletedTaskId = null;
+  hideRewardToast();
   saveLocalData();
   render();
 }
@@ -1243,6 +1576,9 @@ function escapeHtml(str) {
 }
 
 function render() {
+  const pill = document.getElementById('doneTodayPill');
+  if (pill) pill.textContent = `Done Today: ${getDoneTodayCount()}`;
+
   renderQuickAddSuggestions();
   renderFilterBars();
 
@@ -1315,7 +1651,6 @@ function renderCategoryHierarchyView(activeTasks) {
     const isCollapsed = !!collapsedSections[secKey];
     const arrow = isCollapsed ? '▶' : '▼';
 
-    // Split parent category tasks into: direct (no subcategories) and grouped by subcategory
     const directTasks = sortTasks(
       group.tasks.filter(t => !t.subcategories || t.subcategories.length === 0),
       'priority'
@@ -1491,7 +1826,7 @@ function renderTaskItem(t) {
   const notesHtml = t.notes ? `<div class="task-notes">${escapeHtml(t.notes)}</div>` : '';
 
   return `
-    <div class="task-item ${t.completed ? 'completed' : ''}">
+    <div class="task-item ${t.completed ? 'completed' : ''}" data-task-id="${escapeHtml(t.id)}">
       <input type="checkbox" class="task-check" ${t.completed ? 'checked' : ''} onchange="toggleTaskComplete('${t.id}')">
       <div class="task-body">
         <div class="task-top">
