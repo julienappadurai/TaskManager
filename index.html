@@ -1,0 +1,1427 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Task Manager</title>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="https://apis.google.com/js/api.js" async defer></script>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #181b23;
+    --surface-hover: #1f232d;
+    --surface-2: #242936;
+    --border: #2c3242;
+    --text: #f0f2f8;
+    --text-muted: #8e96aa;
+    --primary: #6366f1;
+    --primary-hover: #4f46e5;
+    --primary-soft: rgba(99, 102, 241, 0.14);
+    --high: #ef4444;
+    --high-bg: rgba(239, 68, 68, 0.14);
+    --med: #f59e0b;
+    --med-bg: rgba(245, 158, 11, 0.14);
+    --low: #3b82f6;
+    --low-bg: rgba(59, 130, 246, 0.14);
+    --none: #6b7280;
+    --none-bg: rgba(107, 114, 128, 0.14);
+    --ok: #10b981;
+    --ok-bg: rgba(16, 185, 129, 0.14);
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  [data-theme="light"] {
+    --bg: #f4f6fb;
+    --surface: #ffffff;
+    --surface-hover: #f8faff;
+    --surface-2: #eef1f8;
+    --border: #dce1ec;
+    --text: #151822;
+    --text-muted: #61697c;
+    --primary: #4f46e5;
+    --primary-hover: #4338ca;
+    --primary-soft: rgba(79, 70, 229, 0.1);
+    --high: #dc2626;
+    --high-bg: rgba(220, 38, 38, 0.1);
+    --med: #d97706;
+    --med-bg: rgba(217, 119, 6, 0.1);
+    --low: #2563eb;
+    --low-bg: rgba(37, 99, 235, 0.1);
+    --none: #4b5563;
+    --none-bg: rgba(75, 85, 99, 0.1);
+    --ok: #059669;
+    --ok-bg: rgba(5, 150, 105, 0.1);
+    --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    min-height: 100vh;
+    transition: background 0.2s, color 0.2s;
+  }
+
+  /* PIN Lock Screen */
+  #pinScreen {
+    position: fixed;
+    inset: 0;
+    background: var(--bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 20px;
+  }
+  .pin-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 32px 28px;
+    width: 100%;
+    max-width: 340px;
+    text-align: center;
+    box-shadow: var(--shadow);
+  }
+  .pin-title { font-size: 1.25rem; font-weight: 700; margin-bottom: 6px; }
+  .pin-sub { font-size: 0.875rem; color: var(--text-muted); margin-bottom: 22px; }
+  .pin-dots {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+  .pin-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    transition: all 0.15s;
+  }
+  .pin-dot.filled {
+    background: var(--primary);
+    border-color: var(--primary);
+    transform: scale(1.1);
+  }
+  .pin-dot.error {
+    background: var(--high);
+    border-color: var(--high);
+  }
+  .pin-pad {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .pin-btn {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-size: 1.2rem;
+    font-weight: 600;
+    padding: 14px 0;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.08s;
+  }
+  .pin-btn:hover { background: var(--surface-hover); }
+  .pin-btn:active { transform: scale(0.96); }
+  .pin-btn.muted { font-size: 0.9rem; color: var(--text-muted); }
+
+  /* Main App Layout */
+  #app {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 20px 16px 80px;
+    display: none;
+  }
+
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--primary);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 1.05rem;
+  }
+  .brand h1 { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em; }
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .search-wrap {
+    position: relative;
+  }
+  .search-input {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 7px 12px;
+    border-radius: var(--radius-sm);
+    font-size: 0.875rem;
+    width: 190px;
+    outline: none;
+  }
+  .search-input:focus { border-color: var(--primary); }
+
+  .btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 7px 12px;
+    border-radius: var(--radius-sm);
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.15s;
+  }
+  .btn:hover { background: var(--surface-hover); border-color: var(--text-muted); }
+  .btn-primary {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
+  .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+  .sync-badge {
+    font-size: 0.8rem;
+    padding: 6px 10px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .sync-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--text-muted);
+  }
+  .sync-badge.ok .sync-dot { background: var(--ok); }
+  .sync-badge.syncing .sync-dot { background: var(--med); }
+  .sync-badge.err .sync-dot { background: var(--high); }
+
+  /* Quick Add Card */
+  .quick-add {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow);
+  }
+  .qa-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+  .qa-title {
+    flex: 1 1 240px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    font-size: 0.95rem;
+    outline: none;
+  }
+  .qa-title:focus { border-color: var(--primary); }
+  .qa-select, .qa-tags-input {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    font-size: 0.875rem;
+    outline: none;
+  }
+  .qa-tags-input { flex: 1 1 170px; }
+  .qa-select:focus, .qa-tags-input:focus { border-color: var(--primary); }
+  .qa-existing-tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-top: 10px;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+  .tag-suggestion {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .tag-suggestion:hover {
+    border-color: var(--primary);
+    color: var(--text);
+  }
+
+  /* View Switcher & Tag Filter Bar */
+  .controls-bar {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .view-tabs {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .tab-group {
+    display: flex;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 3px;
+    gap: 3px;
+  }
+  .view-tab {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .view-tab.active {
+    background: var(--primary);
+    color: #fff;
+  }
+  .sort-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+  }
+  .sort-select {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 5px 8px;
+    border-radius: 6px;
+    font-size: 0.82rem;
+  }
+  .tag-filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .filter-label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-right: 4px;
+  }
+  .filter-pill {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .filter-pill:hover { border-color: var(--primary); color: var(--text); }
+  .filter-pill.active {
+    background: var(--primary-soft);
+    border-color: var(--primary);
+    color: var(--primary);
+    font-weight: 600;
+  }
+
+  /* Sections & Task Cards */
+  .section-block {
+    margin-bottom: 18px;
+  }
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    user-select: none;
+    margin-bottom: 8px;
+  }
+  .section-header:hover { background: var(--surface-hover); }
+  .section-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+  .count-badge {
+    background: var(--surface-2);
+    color: var(--text-muted);
+    padding: 1px 8px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+  .task-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .task-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .task-item:hover { border-color: var(--text-muted); background: var(--surface-hover); }
+  .task-item.completed { opacity: 0.62; }
+  .task-item.completed .task-title { text-decoration: line-through; color: var(--text-muted); }
+
+  .task-check {
+    width: 19px;
+    height: 19px;
+    margin-top: 2px;
+    accent-color: var(--primary);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .task-body {
+    flex: 1;
+    min-width: 0;
+  }
+  .task-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .task-title {
+    font-size: 0.95rem;
+    font-weight: 500;
+    word-break: break-word;
+  }
+  .prio-badge {
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 5px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .prio-high { background: var(--high-bg); color: var(--high); }
+  .prio-medium { background: var(--med-bg); color: var(--med); }
+  .prio-low { background: var(--low-bg); color: var(--low); }
+  .prio-none { background: var(--none-bg); color: var(--none); }
+
+  .task-tag {
+    font-size: 0.75rem;
+    background: var(--primary-soft);
+    color: var(--primary);
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .task-notes {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    margin-top: 4px;
+    white-space: pre-wrap;
+  }
+  .task-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .icon-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    padding: 5px 7px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: all 0.15s;
+  }
+  .icon-btn:hover { background: var(--surface-2); color: var(--text); }
+  .icon-btn.pinned { color: var(--med); }
+  .icon-btn.danger:hover { color: var(--high); }
+
+  .empty-state {
+    text-align: center;
+    padding: 36px 16px;
+    color: var(--text-muted);
+    background: var(--surface);
+    border: 1px dashed var(--border);
+    border-radius: var(--radius);
+    font-size: 0.9rem;
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.6);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 900;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+    width: 100%;
+    max-width: 460px;
+    box-shadow: var(--shadow);
+  }
+  .modal h2 { font-size: 1.1rem; margin-bottom: 14px; }
+  .form-group { margin-bottom: 12px; }
+  .form-group label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+  }
+  .form-control {
+    width: 100%;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 9px 11px;
+    border-radius: var(--radius-sm);
+    font-size: 0.9rem;
+    font-family: inherit;
+    outline: none;
+  }
+  .form-control:focus { border-color: var(--primary); }
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 16px;
+  }
+
+  @media (max-width: 600px) {
+    .search-input { width: 140px; }
+    .qa-title { flex-basis: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<!-- PIN LOCK SCREEN -->
+<div id="pinScreen">
+  <div class="pin-card">
+    <div class="pin-title" id="pinHeading">Task Manager</div>
+    <div class="pin-sub" id="pinSubtext">Enter 4-digit PIN to unlock</div>
+    <div class="pin-dots" id="pinDots">
+      <div class="pin-dot"></div>
+      <div class="pin-dot"></div>
+      <div class="pin-dot"></div>
+      <div class="pin-dot"></div>
+    </div>
+    <div class="pin-pad">
+      <button class="pin-btn" onclick="pressPin('1')">1</button>
+      <button class="pin-btn" onclick="pressPin('2')">2</button>
+      <button class="pin-btn" onclick="pressPin('3')">3</button>
+      <button class="pin-btn" onclick="pressPin('4')">4</button>
+      <button class="pin-btn" onclick="pressPin('5')">5</button>
+      <button class="pin-btn" onclick="pressPin('6')">6</button>
+      <button class="pin-btn" onclick="pressPin('7')">7</button>
+      <button class="pin-btn" onclick="pressPin('8')">8</button>
+      <button class="pin-btn" onclick="pressPin('9')">9</button>
+      <button class="pin-btn muted" onclick="clearPin()">Clear</button>
+      <button class="pin-btn" onclick="pressPin('0')">0</button>
+      <button class="pin-btn muted" onclick="backspacePin()">⌫</button>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app">
+  <header>
+    <div class="brand">
+      <div class="brand-icon">✓</div>
+      <h1>Task Manager</h1>
+    </div>
+    <div class="header-actions">
+      <div class="search-wrap">
+        <input type="text" id="searchInput" class="search-input" placeholder="Search tasks or #tags..." oninput="render()">
+      </div>
+      <button id="syncBtn" class="sync-badge" onclick="manualSync()" title="Sync with Google Drive">
+        <span class="sync-dot"></span>
+        <span id="syncText">Drive Sync</span>
+      </button>
+      <button class="btn" onclick="toggleTheme()" id="themeBtn" title="Toggle Light/Dark Mode">☀️</button>
+      <button class="btn" onclick="openSettingsModal()" title="Settings & PIN">⚙️</button>
+      <button class="btn" onclick="lockApp()" title="Lock App">🔒</button>
+    </div>
+  </header>
+
+  <!-- QUICK ADD -->
+  <section class="quick-add">
+    <form class="qa-row" onsubmit="handleQuickAdd(event)">
+      <input type="text" id="qaTitle" class="qa-title" placeholder="What needs doing? (Press Enter to add)" required>
+      <select id="qaPriority" class="qa-select" aria-label="Priority">
+        <option value="high">High Priority</option>
+        <option value="medium" selected>Medium Priority</option>
+        <option value="low">Low Priority</option>
+        <option value="none">No Priority</option>
+      </select>
+      <input type="text" id="qaTags" class="qa-tags-input" placeholder="Tags (e.g. work, errands)">
+      <button type="submit" class="btn btn-primary">+ Add Task</button>
+    </form>
+    <div class="qa-existing-tags" id="qaTagSuggestions"></div>
+  </section>
+
+  <!-- VIEW SWITCHER & DYNAMIC TAG FILTER -->
+  <section class="controls-bar">
+    <div class="view-tabs">
+      <div class="tab-group">
+        <button class="view-tab active" data-view="priority" onclick="setView('priority')">By Priority</button>
+        <button class="view-tab" data-view="tags" onclick="setView('tags')">Grouped by Tags</button>
+        <button class="view-tab" data-view="all" onclick="setView('all')">All / Flat</button>
+      </div>
+      <div class="sort-wrap" id="flatSortWrap" style="display:none;">
+        <span>Sort:</span>
+        <select id="flatSortSelect" class="sort-select" onchange="render()">
+          <option value="priority">Priority</option>
+          <option value="newest">Newest First</option>
+          <option value="alpha">A → Z</option>
+        </select>
+      </div>
+    </div>
+    <div class="tag-filter-bar" id="tagFilterBar"></div>
+  </section>
+
+  <!-- TASK CONTAINER -->
+  <main id="taskContainer"></main>
+</div>
+
+<!-- EDIT TASK MODAL -->
+<div class="modal-backdrop" id="editModal">
+  <div class="modal">
+    <h2>Edit Task</h2>
+    <input type="hidden" id="editId">
+    <div class="form-group">
+      <label for="editTitle">Task</label>
+      <input type="text" id="editTitle" class="form-control" required>
+    </div>
+    <div class="form-group">
+      <label for="editPriority">Priority</label>
+      <select id="editPriority" class="form-control">
+        <option value="high">High</option>
+        <option value="medium">Medium</option>
+        <option value="low">Low</option>
+        <option value="none">None</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="editTags">Tags (comma or space separated)</label>
+      <input type="text" id="editTags" class="form-control" placeholder="e.g. work, personal">
+    </div>
+    <div class="form-group">
+      <label for="editNotes">Notes (optional)</label>
+      <textarea id="editNotes" class="form-control" rows="3" placeholder="Add context, links, or details..."></textarea>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn" onclick="closeEditModal()">Cancel</button>
+      <button type="button" class="btn btn-primary" onclick="saveEditModal()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- SETTINGS MODAL -->
+<div class="modal-backdrop" id="settingsModal">
+  <div class="modal">
+    <h2>Settings</h2>
+    <div class="form-group">
+      <label for="newPinInput">Change 4-Digit PIN (leave blank to keep current)</label>
+      <input type="password" id="newPinInput" class="form-control" maxlength="4" inputmode="numeric" pattern="[0-9]*" placeholder="••••">
+    </div>
+    <div class="form-group">
+      <label>Google Drive Backup</label>
+      <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:8px;">
+        Syncs automatically to <strong>Task Manager/tasks-data.json</strong> in your Google Drive.
+      </p>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn" onclick="connectDrive()">Connect / Re-auth Drive</button>
+        <button type="button" class="btn" onclick="pullFromDrive()">Force Pull from Drive</button>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn" onclick="closeSettingsModal()">Close</button>
+      <button type="button" class="btn btn-primary" onclick="saveSettings()">Save PIN</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ==================== CONFIG & STATE ====================
+const CLIENT_ID = '259135370683-2kh47mi72o35829gd5e82fqo8hnan56a.apps.googleusercontent.com';
+const API_KEY = 'AIzaSyB9FjDiIuLwRgQm6bus-VbbWybvjWb4RnM';
+const DRIVE_FOLDER_NAME = 'Task Manager';
+const DRIVE_FILE_NAME = 'tasks-data.json';
+const SCOPES = 'https://www.googleapis.com/auth/drive.file';
+
+const STORAGE_KEY = 'task_manager_data_v1';
+const PIN_KEY = 'task_manager_pin_v1';
+const THEME_KEY = 'task_manager_theme_v1';
+
+const PRIORITY_WEIGHT = { high: 1, medium: 2, low: 3, none: 4 };
+const PRIORITY_LABELS = { high: 'High', medium: 'Medium', low: 'Low', none: 'No Priority' };
+
+let D = {
+  tasks: [],
+  updatedAt: 0
+};
+
+let currentView = 'priority';
+let selectedTagFilter = 'ALL';
+let collapsedSections = {};
+let pinBuffer = '';
+let isSettingNewPin = false;
+let confirmPinBuffer = '';
+
+// Google Drive state
+let tokenClient = null;
+let gapiInited = false;
+let gisInited = false;
+let driveFileId = null;
+let syncTimer = null;
+
+// ==================== INITIALIZATION ====================
+function init() {
+  loadTheme();
+  loadLocalData();
+  setupPinScreen();
+  initGoogleApis();
+}
+
+function loadTheme() {
+  const saved = localStorage.getItem(THEME_KEY) || 'dark';
+  document.documentElement.setAttribute('data-theme', saved);
+  updateThemeButton(saved);
+}
+
+function toggleTheme() {
+  const cur = document.documentElement.getAttribute('data-theme');
+  const next = cur === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  localStorage.setItem(THEME_KEY, next);
+  updateThemeButton(next);
+}
+
+function updateThemeButton(theme) {
+  const btn = document.getElementById('themeBtn');
+  if (btn) btn.textContent = theme === 'dark' ? '☀️' : '🌙';
+}
+
+function loadLocalData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.tasks)) {
+        D = parsed;
+      }
+    }
+  } catch (e) {
+    console.error('Failed to load local data:', e);
+  }
+}
+
+function saveLocalData(triggerSync = true) {
+  D.updatedAt = Date.now();
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(D));
+  if (triggerSync) scheduleDriveSync();
+}
+
+// ==================== PIN LOCK ====================
+function setupPinScreen() {
+  const savedPin = localStorage.getItem(PIN_KEY);
+  pinBuffer = '';
+  confirmPinBuffer = '';
+  if (!savedPin) {
+    isSettingNewPin = true;
+    document.getElementById('pinHeading').textContent = 'Set a 4-Digit PIN';
+    document.getElementById('pinSubtext').textContent = 'Create a PIN to protect your tasks';
+  } else {
+    isSettingNewPin = false;
+    document.getElementById('pinHeading').textContent = 'Task Manager';
+    document.getElementById('pinSubtext').textContent = 'Enter 4-digit PIN to unlock';
+  }
+  updatePinDots();
+}
+
+function pressPin(digit) {
+  if (pinBuffer.length >= 4) return;
+  pinBuffer += digit;
+  updatePinDots();
+  if (pinBuffer.length === 4) {
+    setTimeout(handlePinComplete, 120);
+  }
+}
+
+function backspacePin() {
+  pinBuffer = pinBuffer.slice(0, -1);
+  updatePinDots();
+}
+
+function clearPin() {
+  pinBuffer = '';
+  updatePinDots();
+}
+
+function updatePinDots(isError = false) {
+  const dots = document.querySelectorAll('#pinDots .pin-dot');
+  dots.forEach((dot, idx) => {
+    dot.classList.toggle('filled', idx < pinBuffer.length);
+    dot.classList.toggle('error', isError);
+  });
+}
+
+function handlePinComplete() {
+  const savedPin = localStorage.getItem(PIN_KEY);
+  if (isSettingNewPin) {
+    if (!confirmPinBuffer) {
+      confirmPinBuffer = pinBuffer;
+      pinBuffer = '';
+      document.getElementById('pinSubtext').textContent = 'Confirm your 4-digit PIN';
+      updatePinDots();
+    } else if (pinBuffer === confirmPinBuffer) {
+      localStorage.setItem(PIN_KEY, pinBuffer);
+      unlockApp();
+    } else {
+      updatePinDots(true);
+      document.getElementById('pinSubtext').textContent = 'PINs did not match. Try again.';
+      setTimeout(() => {
+        confirmPinBuffer = '';
+        pinBuffer = '';
+        document.getElementById('pinSubtext').textContent = 'Create a PIN to protect your tasks';
+        updatePinDots();
+      }, 650);
+    }
+  } else {
+    if (pinBuffer === savedPin) {
+      unlockApp();
+    } else {
+      updatePinDots(true);
+      document.getElementById('pinSubtext').textContent = 'Incorrect PIN';
+      setTimeout(() => {
+        pinBuffer = '';
+        document.getElementById('pinSubtext').textContent = 'Enter 4-digit PIN to unlock';
+        updatePinDots();
+      }, 600);
+    }
+  }
+}
+
+function unlockApp() {
+  document.getElementById('pinScreen').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  render();
+  trySilentDriveSync();
+}
+
+function lockApp() {
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('pinScreen').style.display = 'flex';
+  setupPinScreen();
+}
+
+// ==================== TAG PARSING & DYNAMIC TAGS ====================
+function parseTags(rawInput) {
+  if (!rawInput || typeof rawInput !== 'string') return [];
+  const parts = rawInput.split(/[,\s]+/);
+  const seen = new Set();
+  const clean = [];
+  for (let part of parts) {
+    part = part.replace(/^#+/, '').trim();
+    if (!part) continue;
+    const lower = part.toLowerCase();
+    if (!seen.has(lower)) {
+      seen.add(lower);
+      clean.push(part);
+    }
+  }
+  return clean;
+}
+
+function getAllUniqueTags() {
+  const map = new Map();
+  D.tasks.forEach(t => {
+    (t.tags || []).forEach(tag => {
+      const key = tag.toLowerCase();
+      if (!map.has(key)) map.set(key, tag);
+    });
+  });
+  return Array.from(map.values()).sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
+}
+
+function appendTagToQuickAdd(tag) {
+  const input = document.getElementById('qaTags');
+  const existing = parseTags(input.value);
+  if (!existing.some(t => t.toLowerCase() === tag.toLowerCase())) {
+    existing.push(tag);
+    input.value = existing.join(', ');
+  }
+  input.focus();
+}
+
+// ==================== TASK CRUD ====================
+function generateId() {
+  return 't_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+}
+
+function handleQuickAdd(e) {
+  e.preventDefault();
+  const titleEl = document.getElementById('qaTitle');
+  const prioEl = document.getElementById('qaPriority');
+  const tagsEl = document.getElementById('qaTags');
+
+  const title = titleEl.value.trim();
+  if (!title) return;
+
+  const newTask = {
+    id: generateId(),
+    title: title,
+    priority: prioEl.value || 'medium',
+    tags: parseTags(tagsEl.value),
+    notes: '',
+    pinned: false,
+    completed: false,
+    createdAt: Date.now(),
+    completedAt: null
+  };
+
+  D.tasks.unshift(newTask);
+  titleEl.value = '';
+  tagsEl.value = '';
+  saveLocalData();
+  render();
+}
+
+function toggleTaskComplete(id) {
+  const task = D.tasks.find(t => t.id === id);
+  if (!task) return;
+  task.completed = !task.completed;
+  task.completedAt = task.completed ? Date.now() : null;
+  if (task.completed) task.pinned = false;
+  saveLocalData();
+  render();
+}
+
+function toggleTaskPin(id) {
+  const task = D.tasks.find(t => t.id === id);
+  if (!task || task.completed) return;
+  task.pinned = !task.pinned;
+  saveLocalData();
+  render();
+}
+
+function deleteTask(id) {
+  D.tasks = D.tasks.filter(t => t.id !== id);
+  saveLocalData();
+  render();
+}
+
+function clearCompletedTasks() {
+  D.tasks = D.tasks.filter(t => !t.completed);
+  saveLocalData();
+  render();
+}
+
+function openEditModal(id) {
+  const task = D.tasks.find(t => t.id === id);
+  if (!task) return;
+  document.getElementById('editId').value = task.id;
+  document.getElementById('editTitle').value = task.title;
+  document.getElementById('editPriority').value = task.priority || 'medium';
+  document.getElementById('editTags').value = (task.tags || []).join(', ');
+  document.getElementById('editNotes').value = task.notes || '';
+  document.getElementById('editModal').classList.add('open');
+}
+
+function closeEditModal() {
+  document.getElementById('editModal').classList.remove('open');
+}
+
+function saveEditModal() {
+  const id = document.getElementById('editId').value;
+  const task = D.tasks.find(t => t.id === id);
+  if (!task) return;
+  const title = document.getElementById('editTitle').value.trim();
+  if (!title) return;
+
+  task.title = title;
+  task.priority = document.getElementById('editPriority').value;
+  task.tags = parseTags(document.getElementById('editTags').value);
+  task.notes = document.getElementById('editNotes').value.trim();
+
+  saveLocalData();
+  closeEditModal();
+  render();
+}
+
+// ==================== VIEWS, FILTERING & SORTING ====================
+function setView(view) {
+  currentView = view;
+  document.querySelectorAll('.view-tab').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.view === view);
+  });
+  document.getElementById('flatSortWrap').style.display = view === 'all' ? 'flex' : 'none';
+  render();
+}
+
+function setTagFilter(tag) {
+  selectedTagFilter = tag;
+  render();
+}
+
+function toggleSection(key) {
+  collapsedSections[key] = !collapsedSections[key];
+  render();
+}
+
+function sortTasks(tasks, mode = 'priority') {
+  return [...tasks].sort((a, b) => {
+    if (mode === 'alpha') {
+      return a.title.localeCompare(b.title, undefined, { sensitivity: 'base' });
+    }
+    if (mode === 'newest') {
+      return (b.createdAt || 0) - (a.createdAt || 0);
+    }
+    const pwA = PRIORITY_WEIGHT[a.priority] || 4;
+    const pwB = PRIORITY_WEIGHT[b.priority] || 4;
+    if (pwA !== pwB) return pwA - pwB;
+    return (b.createdAt || 0) - (a.createdAt || 0);
+  });
+}
+
+function getFilteredTasks() {
+  const query = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+  const allTags = getAllUniqueTags();
+  if (selectedTagFilter !== 'ALL' && !allTags.some(t => t.toLowerCase() === selectedTagFilter.toLowerCase())) {
+    selectedTagFilter = 'ALL';
+  }
+
+  return D.tasks.filter(t => {
+    if (selectedTagFilter !== 'ALL') {
+      const hasTag = (t.tags || []).some(tag => tag.toLowerCase() === selectedTagFilter.toLowerCase());
+      if (!hasTag) return false;
+    }
+    if (query) {
+      const cleanQ = query.replace(/^#+/, '');
+      const inTitle = t.title.toLowerCase().includes(cleanQ);
+      const inNotes = (t.notes || '').toLowerCase().includes(cleanQ);
+      const inTags = (t.tags || []).some(tag => tag.toLowerCase().includes(cleanQ));
+      if (!inTitle && !inNotes && !inTags) return false;
+    }
+    return true;
+  });
+}
+
+// ==================== RENDERING ====================
+function escapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function render() {
+  renderTagBars();
+  const container = document.getElementById('taskContainer');
+  const filtered = getFilteredTasks();
+  const active = filtered.filter(t => !t.completed);
+  const completed = filtered.filter(t => t.completed).sort((a, b) => (b.completedAt || 0) - (a.completedAt || 0));
+
+  let html = '';
+
+  // Pinned / Focus section
+  const pinned = sortTasks(active.filter(t => t.pinned), 'priority');
+  if (pinned.length > 0) {
+    html += renderSection('pinned', '★ Pinned / Focus', pinned);
+  }
+
+  if (active.length === 0 && completed.length === 0) {
+    html += `<div class="empty-state">No tasks match your current view. Add a task above to get started!</div>`;
+    container.innerHTML = html;
+    return;
+  }
+
+  if (currentView === 'priority') {
+    ['high', 'medium', 'low', 'none'].forEach(prio => {
+      const group = sortTasks(active.filter(t => (t.priority || 'none') === prio), 'newest');
+      if (group.length > 0) {
+        html += renderSection('prio_' + prio, PRIORITY_LABELS[prio] + ' Priority', group);
+      }
+    });
+  } else if (currentView === 'tags') {
+    const tagMap = new Map();
+    const untagged = [];
+    active.forEach(t => {
+      if (!t.tags || t.tags.length === 0) {
+        untagged.push(t);
+      } else {
+        t.tags.forEach(tag => {
+          const key = tag.toLowerCase();
+          if (!tagMap.has(key)) tagMap.set(key, { label: tag, tasks: [] });
+          tagMap.get(key).tasks.push(t);
+        });
+      }
+    });
+
+    const sortedGroups = Array.from(tagMap.values()).sort((a, b) =>
+      a.label.localeCompare(b.label, undefined, { sensitivity: 'base' })
+    );
+
+    sortedGroups.forEach(g => {
+      html += renderSection('tag_' + g.label.toLowerCase(), '#' + g.label, sortTasks(g.tasks, 'priority'));
+    });
+
+    if (untagged.length > 0) {
+      html += renderSection('tag_untagged', 'Untagged', sortTasks(untagged, 'priority'));
+    }
+  } else {
+    const mode = document.getElementById('flatSortSelect')?.value || 'priority';
+    const sorted = sortTasks(active, mode);
+    if (sorted.length > 0) {
+      html += renderSection('all_active', 'Active Tasks', sorted);
+    }
+  }
+
+  if (completed.length > 0) {
+    html += renderSection('completed', 'Completed', completed, true);
+  }
+
+  container.innerHTML = html;
+}
+
+function renderTagBars() {
+  const uniqueTags = getAllUniqueTags();
+
+  // Quick-add tag suggestions
+  const sugWrap = document.getElementById('qaTagSuggestions');
+  if (uniqueTags.length === 0) {
+    sugWrap.innerHTML = '<span>No tags yet — type any tag name above when adding a task to create it.</span>';
+  } else {
+    sugWrap.innerHTML = '<span>Your tags:</span>' + uniqueTags.map(tag =>
+      `<button type="button" class="tag-suggestion" onclick="appendTagToQuickAdd('${escapeHtml(tag)}')">#${escapeHtml(tag)}</button>`
+    ).join('');
+  }
+
+  // Top filter bar
+  const filterWrap = document.getElementById('tagFilterBar');
+  let pills = `<span class="filter-label">FILTER:</span>`;
+  pills += `<button class="filter-pill ${selectedTagFilter === 'ALL' ? 'active' : ''}" onclick="setTagFilter('ALL')">All</button>`;
+  uniqueTags.forEach(tag => {
+    const isAct = selectedTagFilter.toLowerCase() === tag.toLowerCase();
+    pills += `<button class="filter-pill ${isAct ? 'active' : ''}" onclick="setTagFilter('${escapeHtml(tag)}')">#${escapeHtml(tag)}</button>`;
+  });
+  filterWrap.innerHTML = pills;
+}
+
+function renderSection(key, title, tasks, isCompletedSection = false) {
+  const isCollapsed = !!collapsedSections[key];
+  const arrow = isCollapsed ? '▶' : '▼';
+  const clearBtn = isCompletedSection
+    ? `<button class="btn" style="padding:2px 8px; font-size:0.75rem;" onclick="event.stopPropagation(); clearCompletedTasks()">Clear All</button>`
+    : '';
+
+  let rows = '';
+  if (!isCollapsed) {
+    rows = `<div class="task-list">` + tasks.map(t => renderTaskItem(t)).join('') + `</div>`;
+  }
+
+  return `
+    <div class="section-block">
+      <div class="section-header" onclick="toggleSection('${escapeHtml(key)}')">
+        <div class="section-title-wrap">
+          <span>${arrow}</span>
+          <span>${escapeHtml(title)}</span>
+          <span class="count-badge">${tasks.length}</span>
+        </div>
+        <div>${clearBtn}</div>
+      </div>
+      ${rows}
+    </div>
+  `;
+}
+
+function renderTaskItem(t) {
+  const prio = t.priority || 'none';
+  const tagsHtml = (t.tags || []).map(tag =>
+    `<span class="task-tag" onclick="setTagFilter('${escapeHtml(tag)}')">#${escapeHtml(tag)}</span>`
+  ).join('');
+  const notesHtml = t.notes ? `<div class="task-notes">${escapeHtml(t.notes)}</div>` : '';
+
+  return `
+    <div class="task-item ${t.completed ? 'completed' : ''}">
+      <input type="checkbox" class="task-check" ${t.completed ? 'checked' : ''} onchange="toggleTaskComplete('${t.id}')">
+      <div class="task-body">
+        <div class="task-top">
+          <span class="task-title">${escapeHtml(t.title)}</span>
+          <span class="prio-badge prio-${prio}">${PRIORITY_LABELS[prio]}</span>
+          ${tagsHtml}
+        </div>
+        ${notesHtml}
+      </div>
+      <div class="task-actions">
+        ${!t.completed ? `<button class="icon-btn ${t.pinned ? 'pinned' : ''}" onclick="toggleTaskPin('${t.id}')" title="Pin to Focus">★</button>` : ''}
+        <button class="icon-btn" onclick="openEditModal('${t.id}')" title="Edit">✎</button>
+        <button class="icon-btn danger" onclick="deleteTask('${t.id}')" title="Delete">✕</button>
+      </div>
+    </div>
+  `;
+}
+
+// ==================== SETTINGS MODAL ====================
+function openSettingsModal() {
+  document.getElementById('newPinInput').value = '';
+  document.getElementById('settingsModal').classList.add('open');
+}
+
+function closeSettingsModal() {
+  document.getElementById('settingsModal').classList.remove('open');
+}
+
+function saveSettings() {
+  const val = document.getElementById('newPinInput').value.trim();
+  if (val) {
+    if (!/^\d{4}$/.test(val)) {
+      alert('PIN must be exactly 4 digits.');
+      return;
+    }
+    localStorage.setItem(PIN_KEY, val);
+  }
+  closeSettingsModal();
+}
+
+// ==================== GOOGLE DRIVE SYNC ====================
+function setSyncStatus(state, label) {
+  const badge = document.getElementById('syncBtn');
+  const txt = document.getElementById('syncText');
+  if (!badge || !txt) return;
+  badge.className = 'sync-badge ' + state;
+  txt.textContent = label;
+}
+
+function initGoogleApis() {
+  const checkReady = setInterval(() => {
+    if (window.gapi && !gapiInited) {
+      gapiInited = true;
+      gapi.load('client', async () => {
+        await gapi.client.init({
+          apiKey: API_KEY,
+          discoveryDocs: ['https://www.googleapis.com/discovery/v1/apis/drive/v3/rest']
+        });
+      });
+    }
+    if (window.google && window.google.accounts && !gisInited) {
+      gisInited = true;
+      tokenClient = google.accounts.oauth2.initTokenClient({
+        client_id: CLIENT_ID,
+        scope: SCOPES,
+        callback: () => {}
+      });
+    }
+    if (gapiInited && gisInited) clearInterval(checkReady);
+  }, 300);
+}
+
+function requestAccessToken(promptMode = '') {
+  return new Promise((resolve, reject) => {
+    if (!tokenClient) return reject(new Error('Google Identity not ready'));
+    tokenClient.callback = (resp) => {
+      if (resp.error) reject(resp);
+      else resolve(resp);
+    };
+    tokenClient.requestAccessToken({ prompt: promptMode });
+  });
+}
+
+async function trySilentDriveSync() {
+  if (!gapiInited || !gisInited) return;
+  try {
+    await requestAccessToken('none');
+    await syncWithDrive(false);
+  } catch (_) {
+    setSyncStatus('', 'Drive Offline');
+  }
+}
+
+async function connectDrive() {
+  try {
+    setSyncStatus('syncing', 'Connecting...');
+    await requestAccessToken('consent');
+    await syncWithDrive(false);
+  } catch (e) {
+    console.error(e);
+    setSyncStatus('err', 'Auth Failed');
+  }
+}
+
+async function manualSync() {
+  try {
+    setSyncStatus('syncing', 'Syncing...');
+    if (!gapi.client.getToken()) {
+      await requestAccessToken('');
+    }
+    await syncWithDrive(false);
+  } catch (e) {
+    setSyncStatus('err', 'Sync Error');
+  }
+}
+
+async function pullFromDrive() {
+  try {
+    setSyncStatus('syncing', 'Pulling...');
+    if (!gapi.client.getToken()) await requestAccessToken('');
+    await syncWithDrive(true);
+    closeSettingsModal();
+  } catch (e) {
+    setSyncStatus('err', 'Pull Error');
+  }
+}
+
+function scheduleDriveSync() {
+  if (!gapi?.client?.getToken()) return;
+  clearTimeout(syncTimer);
+  setSyncStatus('syncing', 'Pending...');
+  syncTimer = setTimeout(() => syncWithDrive(false), 1500);
+}
+
+async function getOrCreateAppFolder() {
+  const q = `mimeType='application/vnd.google-apps.folder' and name='${DRIVE_FOLDER_NAME}' and trashed=false`;
+  const res = await gapi.client.drive.files.list({ q, fields: 'files(id, name)' });
+  if (res.result.files && res.result.files.length > 0) {
+    return res.result.files[0].id;
+  }
+  const createRes = await gapi.client.drive.files.create({
+    resource: {
+      name: DRIVE_FOLDER_NAME,
+      mimeType: 'application/vnd.google-apps.folder'
+    },
+    fields: 'id'
+  });
+  return createRes.result.id;
+}
+
+async function syncWithDrive(forcePull = false) {
+  try {
+    setSyncStatus('syncing', 'Syncing...');
+    const folderId = await getOrCreateAppFolder();
+    const q = `'${folderId}' in parents and name='${DRIVE_FILE_NAME}' and trashed=false`;
+    const listRes = await gapi.client.drive.files.list({ q, fields: 'files(id, name)' });
+    const files = listRes.result.files || [];
+
+    if (files.length > 0) {
+      driveFileId = files[0].id;
+      const fileRes = await gapi.client.drive.files.get({ fileId: driveFileId, alt: 'media' });
+      const remoteData = typeof fileRes.result === 'string' ? JSON.parse(fileRes.result) : fileRes.result;
+
+      if (remoteData && Array.isArray(remoteData.tasks)) {
+        if (forcePull || (remoteData.updatedAt || 0) > (D.updatedAt || 0)) {
+          D = remoteData;
+          saveLocalData(false);
+          render();
+          setSyncStatus('ok', 'Synced');
+          return;
+        }
+      }
+      await uploadJsonToDrive(driveFileId, folderId);
+    } else {
+      await uploadJsonToDrive(null, folderId);
+    }
+    setSyncStatus('ok', 'Synced');
+  } catch (err) {
+    console.error('Drive sync error:', err);
+    setSyncStatus('err', 'Sync Failed');
+  }
+}
+
+async function uploadJsonToDrive(existingFileId, folderId) {
+  const token = gapi.client.getToken().access_token;
+  const metadata = existingFileId
+    ? { name: DRIVE_FILE_NAME }
+    : { name: DRIVE_FILE_NAME, parents: [folderId] };
+
+  const form = new FormData();
+  form.append('metadata', new Blob([JSON.stringify(metadata)], { type: 'application/json' }));
+  form.append('file', new Blob([JSON.stringify(D, null, 2)], { type: 'application/json' }));
+
+  const url = existingFileId
+    ? `https://www.googleapis.com/upload/drive/v3/files/${existingFileId}?uploadType=multipart`
+    : 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart';
+
+  const res = await fetch(url, {
+    method: existingFileId ? 'PATCH' : 'POST',
+    headers: { Authorization: 'Bearer ' + token },
+    body: form
+  });
+  const data = await res.json();
+  if (data.id) driveFileId = data.id;
+}
+
+window.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
