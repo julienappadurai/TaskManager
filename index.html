@@ -357,13 +357,22 @@
     transition: all 0.15s;
   }
   .cat-suggestion:hover { border-color: var(--primary); color: var(--text); }
+  .cat-suggestion.matched {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    color: var(--text);
+    font-weight: 600;
+  }
   .cat-suggestion.sub {
     border-color: rgba(34, 211, 238, 0.3);
     color: var(--subcat);
   }
-  .cat-suggestion.sub:hover {
+  .cat-suggestion.sub:hover,
+  .cat-suggestion.sub.matched {
     border-color: var(--subcat);
     background: var(--subcat-soft);
+    color: var(--subcat);
+    font-weight: 600;
   }
 
   /* View Switcher & Hierarchical Filter Bar */
@@ -852,7 +861,7 @@
   <div class="pin-card">
     <div class="pin-title-row">
       <div class="pin-title" id="pinHeading">Task Manager</div>
-      <span class="version-pill" id="pinVersionPill">v5</span>
+      <span class="version-pill" id="pinVersionPill">v6</span>
     </div>
     <div class="pin-sub" id="pinSubtext">Enter 4-digit PIN to unlock</div>
     <div class="pin-dots" id="pinDots">
@@ -885,7 +894,7 @@
       <div class="brand">
         <div class="brand-icon">✓</div>
         <h1>Task Manager</h1>
-        <span class="version-pill" id="headerVersionPill">v5</span>
+        <span class="version-pill" id="headerVersionPill">v6</span>
         <span class="done-today-pill" id="doneTodayPill">Done Today: 0</span>
       </div>
       <div class="header-actions">
@@ -915,7 +924,7 @@
         </select>
         <input type="text" id="qaCategory" class="qa-cat-input" list="categoryDatalist" placeholder="Category (e.g. House)" oninput="renderQuickAddSuggestions()">
         <datalist id="categoryDatalist"></datalist>
-        <input type="text" id="qaSubcategories" class="qa-sub-input" placeholder="Subcategories (comma-separated)">
+        <input type="text" id="qaSubcategories" class="qa-sub-input" placeholder="Subcategories (comma-separated)" oninput="renderQuickAddSuggestions()">
       </div>
       <div class="qa-submit-wrap">
         <button type="submit" class="btn btn-primary">+ Add Task</button>
@@ -924,7 +933,7 @@
     <div class="qa-suggestions" id="qaSuggestions"></div>
   </section>
 
-  <!-- VIEW SWITCHER & HIERARCHICAL FILTER BAR (By Category first & default) -->
+  <!-- VIEW SWITCHER & HIERARCHICAL FILTER BAR -->
   <section class="controls-bar">
     <div class="view-tabs">
       <div class="tab-group">
@@ -1002,7 +1011,7 @@
 <!-- SETTINGS MODAL -->
 <div class="modal-backdrop" id="settingsModal">
   <div class="modal">
-    <h2>Settings <span class="version-pill" id="settingsVersionPill" style="margin-left:6px;">v5</span></h2>
+    <h2>Settings <span class="version-pill" id="settingsVersionPill" style="margin-left:6px;">v6</span></h2>
     <div class="form-group">
       <label for="newPinInput">Change 4-Digit PIN (leave blank to keep current)</label>
       <input type="password" id="newPinInput" class="form-control" maxlength="4" inputmode="numeric" pattern="[0-9]*" placeholder="••••">
@@ -1026,7 +1035,7 @@
 
 <script>
 // ==================== CONFIG & STATE ====================
-const APP_VERSION = 'v5';
+const APP_VERSION = 'v6';
 const CLIENT_ID = '259135370683-2kh47mi72o35829gd5e82fqo8hnan56a.apps.googleusercontent.com';
 const API_KEY = 'AIzaSyB9FjDiIuLwRgQm6bus-VbbWybvjWb4RnM';
 const DRIVE_FOLDER_NAME = 'Task Manager';
@@ -1284,7 +1293,7 @@ function lockApp() {
   setupPinScreen();
 }
 
-// ==================== SMART TASK ICONS & CATEGORY HELPERS ====================
+// ==================== SMART TASK ICONS & TYPEAHEAD HELPERS ====================
 function getTaskDisplayIcon(task) {
   if (task && task.icon && task.icon.trim()) return task.icon.trim();
   const text = `${task?.title || ''} ${task?.category || ''} ${(task?.subcategories || []).join(' ')}`.toLowerCase();
@@ -1351,6 +1360,55 @@ function getSubcategoriesForCategory(categoryName) {
   return Array.from(map.values()).sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
 }
 
+function getAllSubcategories() {
+  const map = new Map();
+  D.tasks.forEach(t => {
+    (t.subcategories || []).forEach(sub => {
+      const cleanSub = cleanLabel(sub);
+      if (cleanSub) {
+        const key = cleanSub.toLowerCase();
+        if (!map.has(key)) map.set(key, cleanSub);
+      }
+    });
+  });
+  return Array.from(map.values()).sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
+}
+
+function getMatchingCategories(typedQuery) {
+  const q = cleanLabel(typedQuery).toLowerCase();
+  const all = getAllCategories();
+  if (!q) return all;
+  const startsWith = all.filter(c => c.toLowerCase().startsWith(q));
+  const includes = all.filter(c => !c.toLowerCase().startsWith(q) && c.toLowerCase().includes(q));
+  return [...startsWith, ...includes];
+}
+
+function getCurrentSubcategoryToken(rawSubInput) {
+  const parts = String(rawSubInput || '').split(',');
+  return cleanLabel(parts[parts.length - 1] || '');
+}
+
+function getMatchingSubcategories(categoryName, rawSubInput) {
+  const token = getCurrentSubcategoryToken(rawSubInput).toLowerCase();
+  const scoped = cleanLabel(categoryName) ? getSubcategoriesForCategory(categoryName) : [];
+  const globalSubs = getAllSubcategories();
+
+  const orderedPool = [];
+  const seen = new Set();
+  [...scoped, ...globalSubs].forEach(s => {
+    const k = s.toLowerCase();
+    if (!seen.has(k)) {
+      seen.add(k);
+      orderedPool.push(s);
+    }
+  });
+
+  if (!token) return orderedPool;
+  const startsWith = orderedPool.filter(s => s.toLowerCase().startsWith(token));
+  const includes = orderedPool.filter(s => !s.toLowerCase().startsWith(token) && s.toLowerCase().includes(token));
+  return [...startsWith, ...includes];
+}
+
 function selectQuickAddCategory(cat) {
   const catInput = document.getElementById('qaCategory');
   catInput.value = cat;
@@ -1360,11 +1418,24 @@ function selectQuickAddCategory(cat) {
 
 function appendQuickAddSubcategory(sub) {
   const subInput = document.getElementById('qaSubcategories');
-  const existing = parseSubcategories(subInput.value);
-  if (!existing.some(s => s.toLowerCase() === sub.toLowerCase())) {
-    existing.push(sub);
+  const raw = subInput.value || '';
+  const hasTrailingComma = /,\s*$/.test(raw);
+  const parts = raw.split(',');
+
+  if (hasTrailingComma || raw.trim() === '') {
+    const existing = parseSubcategories(raw);
+    if (!existing.some(s => s.toLowerCase() === sub.toLowerCase())) {
+      existing.push(sub);
+    }
     subInput.value = existing.join(', ');
+  } else {
+    const completedPrefix = parseSubcategories(parts.slice(0, -1).join(','));
+    if (!completedPrefix.some(s => s.toLowerCase() === sub.toLowerCase())) {
+      completedPrefix.push(sub);
+    }
+    subInput.value = completedPrefix.join(', ');
   }
+  renderQuickAddSuggestions();
   subInput.focus();
 }
 
@@ -1896,30 +1967,42 @@ function renderCategoryHierarchyView(activeTasks) {
 }
 
 function renderQuickAddSuggestions() {
-  const cats = getAllCategories();
+  const allCats = getAllCategories();
   const datalist = document.getElementById('categoryDatalist');
   if (datalist) {
-    datalist.innerHTML = cats.map(c => `<option value="${escapeHtml(c)}">`).join('');
+    datalist.innerHTML = allCats.map(c => `<option value="${escapeHtml(c)}">`).join('');
   }
 
   const sugWrap = document.getElementById('qaSuggestions');
   if (!sugWrap) return;
 
-  const typedCat = cleanLabel(document.getElementById('qaCategory')?.value || '');
-  const subsForTypedCat = typedCat ? getSubcategoriesForCategory(typedCat) : [];
+  const typedCatRaw = document.getElementById('qaCategory')?.value || '';
+  const typedCatClean = cleanLabel(typedCatRaw).toLowerCase();
+  const rawSub = document.getElementById('qaSubcategories')?.value || '';
+  const subTokenClean = getCurrentSubcategoryToken(rawSub).toLowerCase();
 
-  if (cats.length === 0) {
+  if (allCats.length === 0) {
     sugWrap.innerHTML = `<div class="qa-sug-row"><span>No categories yet — type a parent category (e.g. <strong>House</strong>) and optional subcategories (e.g. <strong>Guest Bedroom</strong>) above.</span></div>`;
     return;
   }
 
-  let html = `<div class="qa-sug-row"><span>Categories:</span>` +
-    cats.map(c => `<button type="button" class="cat-suggestion" onclick="selectQuickAddCategory('${escapeHtml(c)}')">${escapeHtml(c)}</button>`).join('') +
+  const matchingCats = getMatchingCategories(typedCatRaw);
+  const catLabelText = typedCatClean ? 'Matching categories:' : 'Categories:';
+  let html = `<div class="qa-sug-row"><span>${catLabelText}</span>` +
+    matchingCats.map(c => {
+      const isMatch = typedCatClean && c.toLowerCase().startsWith(typedCatClean);
+      return `<button type="button" class="cat-suggestion ${isMatch ? 'matched' : ''}" onclick="selectQuickAddCategory('${escapeHtml(c)}')">${escapeHtml(c)}</button>`;
+    }).join('') +
     `</div>`;
 
-  if (typedCat && subsForTypedCat.length > 0) {
-    html += `<div class="qa-sug-row"><span>↳ ${escapeHtml(typedCat)} subcategories:</span>` +
-      subsForTypedCat.map(s => `<button type="button" class="cat-suggestion sub" onclick="appendQuickAddSubcategory('${escapeHtml(s)}')">+ ${escapeHtml(s)}</button>`).join('') +
+  const matchingSubs = getMatchingSubcategories(typedCatRaw, rawSub);
+  if (matchingSubs.length > 0) {
+    const scopePrefix = typedCatClean ? `↳ ${escapeHtml(cleanLabel(typedCatRaw))} subcats:` : 'Subcategories:';
+    html += `<div class="qa-sug-row"><span>${scopePrefix}</span>` +
+      matchingSubs.map(s => {
+        const isMatch = subTokenClean && s.toLowerCase().startsWith(subTokenClean);
+        return `<button type="button" class="cat-suggestion sub ${isMatch ? 'matched' : ''}" onclick="appendQuickAddSubcategory('${escapeHtml(s)}')">+ ${escapeHtml(s)}</button>`;
+      }).join('') +
       `</div>`;
   }
 
