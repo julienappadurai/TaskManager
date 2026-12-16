@@ -3,7 +3,17 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0f1117">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Task Manager">
 <title>Task Manager</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link id="pwaIconLink" rel="icon" type="image/svg+xml" href="">
+<link id="pwaAppleIconLink" rel="apple-touch-icon" href="">
+<link id="pwaManifestLink" rel="manifest" href="">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script src="https://apis.google.com/js/api.js" async defer></script>
 <style>
@@ -13,7 +23,7 @@
     --surface-hover: #1e222c;
     --surface-2: #232834;
     --border: #2b3140;
-    --text: #d6dce8;
+    --text: #e2e8f0;
     --text-muted: #8a92a6;
     --primary: #6366f1;
     --primary-hover: #4f46e5;
@@ -41,7 +51,7 @@
     --surface-hover: #f8faff;
     --surface-2: #eef1f8;
     --border: #dce1ec;
-    --text: #262c3d;
+    --text: #1e293b;
     --text-muted: #646c80;
     --primary: #4f46e5;
     --primary-hover: #4338ca;
@@ -63,7 +73,7 @@
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     background: var(--bg);
     color: var(--text);
     line-height: 1.5;
@@ -92,7 +102,24 @@
     text-align: center;
     box-shadow: var(--shadow);
   }
-  .pin-title { font-size: 1.25rem; font-weight: 600; margin-bottom: 6px; }
+  .pin-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .pin-title { font-size: 1.25rem; font-weight: 700; }
+  .version-pill {
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--primary-soft);
+    color: var(--primary);
+    border: 1px solid rgba(99, 102, 241, 0.35);
+    letter-spacing: 0.02em;
+  }
   .pin-sub { font-size: 0.875rem; color: var(--text-muted); margin-bottom: 22px; }
   .pin-dots {
     display: flex;
@@ -130,6 +157,7 @@
     padding: 14px 0;
     border-radius: 12px;
     cursor: pointer;
+    font-family: inherit;
     transition: background 0.15s, transform 0.08s;
   }
   .pin-btn:hover { background: var(--surface-hover); }
@@ -160,7 +188,8 @@
   .brand {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 9px;
+    flex-wrap: wrap;
   }
   .brand-icon {
     width: 32px;
@@ -174,9 +203,9 @@
     font-weight: 700;
     font-size: 1rem;
   }
-  .brand h1 { font-size: 1.2rem; font-weight: 600; letter-spacing: -0.015em; }
+  .brand h1 { font-size: 1.2rem; font-weight: 700; letter-spacing: -0.02em; }
   .done-today-pill {
-    font-size: 0.75rem;
+    font-size: 0.74rem;
     font-weight: 600;
     padding: 3px 9px;
     border-radius: 999px;
@@ -200,6 +229,7 @@
     padding: 8px 12px;
     border-radius: var(--radius-sm);
     font-size: 0.875rem;
+    font-family: inherit;
     outline: none;
   }
   .search-input:focus { border-color: var(--primary); }
@@ -212,6 +242,7 @@
     border-radius: var(--radius-sm);
     font-size: 0.84rem;
     font-weight: 500;
+    font-family: inherit;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
@@ -224,6 +255,7 @@
     background: var(--primary);
     border-color: var(--primary);
     color: #fff;
+    font-weight: 600;
   }
   .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
   .sync-badge {
@@ -233,6 +265,7 @@
     border: 1px solid var(--border);
     background: var(--surface);
     color: var(--text-muted);
+    font-family: inherit;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
@@ -270,6 +303,7 @@
     padding: 10px 12px;
     border-radius: var(--radius-sm);
     font-size: 0.92rem;
+    font-family: inherit;
     outline: none;
   }
   .qa-title:focus { border-color: var(--primary); }
@@ -288,6 +322,7 @@
     padding: 8px 10px;
     border-radius: var(--radius-sm);
     font-size: 0.84rem;
+    font-family: inherit;
     outline: none;
   }
   .qa-select:focus, .qa-cat-input:focus, .qa-sub-input:focus { border-color: var(--primary); }
@@ -317,6 +352,7 @@
     padding: 2px 9px;
     border-radius: 999px;
     font-size: 0.76rem;
+    font-family: inherit;
     cursor: pointer;
     transition: all 0.15s;
   }
@@ -361,7 +397,8 @@
     padding: 6px 10px;
     border-radius: 6px;
     font-size: 0.84rem;
-    font-weight: 500;
+    font-weight: 600;
+    font-family: inherit;
     cursor: pointer;
     transition: all 0.15s;
     white-space: nowrap;
@@ -384,6 +421,7 @@
     padding: 5px 8px;
     border-radius: 6px;
     font-size: 0.82rem;
+    font-family: inherit;
   }
   .filter-bar {
     display: flex;
@@ -401,7 +439,7 @@
   }
   .filter-label {
     font-size: 0.74rem;
-    font-weight: 600;
+    font-weight: 700;
     color: var(--text-muted);
     margin-right: 2px;
     text-transform: uppercase;
@@ -414,6 +452,8 @@
     padding: 4px 11px;
     border-radius: 999px;
     font-size: 0.78rem;
+    font-weight: 500;
+    font-family: inherit;
     cursor: pointer;
     transition: all 0.15s;
   }
@@ -452,7 +492,7 @@
     align-items: center;
     gap: 8px;
     font-size: 0.78rem;
-    font-weight: 600;
+    font-weight: 700;
     letter-spacing: 0.04em;
     text-transform: uppercase;
     color: var(--text-muted);
@@ -502,7 +542,7 @@
   }
   .task-item {
     position: relative;
-    background: var(--surface);
+    background: linear-gradient(180deg, rgba(255,255,255,0.02) 0%, rgba(255,255,255,0) 100%), var(--surface);
     border: 1px solid var(--border);
     border-left: 3px solid var(--border);
     border-radius: var(--radius-sm);
@@ -511,6 +551,9 @@
     align-items: flex-start;
     gap: 10px;
     transition: border-color 0.15s, background 0.15s, transform 0.22s, opacity 0.22s;
+  }
+  [data-theme="light"] .task-item {
+    background: var(--surface);
   }
   .task-item.prio-border-high { border-left-color: var(--high); }
   .task-item.prio-border-medium { border-left-color: var(--med); }
@@ -546,14 +589,40 @@
     100% { transform: scale(1); }
   }
 
+  /* Custom Circular Checkbox */
   .task-check {
-    width: 18px;
-    height: 18px;
+    appearance: none;
+    -webkit-appearance: none;
+    width: 19px;
+    height: 19px;
     margin-top: 2px;
-    accent-color: var(--primary);
+    border: 2px solid var(--border);
+    border-radius: 50%;
+    background: var(--surface-2);
     cursor: pointer;
     flex-shrink: 0;
+    position: relative;
+    transition: all 0.16s ease;
   }
+  .task-check:hover {
+    border-color: var(--primary);
+  }
+  .task-check:checked {
+    background: var(--ok);
+    border-color: var(--ok);
+  }
+  .task-check:checked::after {
+    content: "";
+    position: absolute;
+    left: 5px;
+    top: 2px;
+    width: 5px;
+    height: 9px;
+    border: solid #fff;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+
   .task-body {
     flex: 1;
     min-width: 0;
@@ -561,11 +630,21 @@
     flex-direction: column;
     gap: 5px;
   }
+  .task-title-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .task-icon-badge {
+    font-size: 0.85rem;
+    line-height: 1;
+    flex-shrink: 0;
+  }
   .task-title {
-    font-size: 0.9rem;
-    font-weight: 400;
+    font-size: 0.94rem;
+    font-weight: 500;
     color: var(--text);
-    letter-spacing: -0.005em;
+    letter-spacing: -0.01em;
     word-break: break-word;
   }
   .task-meta {
@@ -576,7 +655,7 @@
   }
   .prio-badge {
     font-size: 0.68rem;
-    font-weight: 600;
+    font-weight: 700;
     padding: 2px 7px;
     border-radius: 5px;
     text-transform: uppercase;
@@ -593,7 +672,7 @@
     color: var(--primary);
     padding: 2px 8px;
     border-radius: 999px;
-    font-weight: 500;
+    font-weight: 600;
     cursor: pointer;
   }
   .subcat-badge {
@@ -678,6 +757,7 @@
     border-radius: 999px;
     font-size: 0.76rem;
     font-weight: 600;
+    font-family: inherit;
     cursor: pointer;
     flex-shrink: 0;
     transition: all 0.15s;
@@ -727,7 +807,7 @@
     max-width: 460px;
     box-shadow: var(--shadow);
   }
-  .modal h2 { font-size: 1.08rem; font-weight: 600; margin-bottom: 14px; }
+  .modal h2 { font-size: 1.08rem; font-weight: 700; margin-bottom: 14px; }
   .form-group { margin-bottom: 12px; }
   .form-group label {
     display: block;
@@ -770,7 +850,10 @@
 <!-- PIN LOCK SCREEN -->
 <div id="pinScreen">
   <div class="pin-card">
-    <div class="pin-title" id="pinHeading">Task Manager</div>
+    <div class="pin-title-row">
+      <div class="pin-title" id="pinHeading">Task Manager</div>
+      <span class="version-pill" id="pinVersionPill">v5</span>
+    </div>
     <div class="pin-sub" id="pinSubtext">Enter 4-digit PIN to unlock</div>
     <div class="pin-dots" id="pinDots">
       <div class="pin-dot"></div>
@@ -802,6 +885,7 @@
       <div class="brand">
         <div class="brand-icon">✓</div>
         <h1>Task Manager</h1>
+        <span class="version-pill" id="headerVersionPill">v5</span>
         <span class="done-today-pill" id="doneTodayPill">Done Today: 0</span>
       </div>
       <div class="header-actions">
@@ -840,12 +924,12 @@
     <div class="qa-suggestions" id="qaSuggestions"></div>
   </section>
 
-  <!-- VIEW SWITCHER & HIERARCHICAL FILTER BAR -->
+  <!-- VIEW SWITCHER & HIERARCHICAL FILTER BAR (By Category first & default) -->
   <section class="controls-bar">
     <div class="view-tabs">
       <div class="tab-group">
-        <button class="view-tab active" data-view="priority" onclick="setView('priority')">By Priority</button>
-        <button class="view-tab" data-view="categories" onclick="setView('categories')">By Category</button>
+        <button class="view-tab active" data-view="categories" onclick="setView('categories')">By Category</button>
+        <button class="view-tab" data-view="priority" onclick="setView('priority')">By Priority</button>
         <button class="view-tab" data-view="all" onclick="setView('all')">All / Flat</button>
       </div>
       <div class="sort-wrap" id="flatSortWrap" style="display:none;">
@@ -901,6 +985,10 @@
       <input type="text" id="editSubcategories" class="form-control" placeholder="e.g. Guest Bedroom, Lighting">
     </div>
     <div class="form-group">
+      <label for="editIcon">Icon (optional emoji — leave blank for auto-icon)</label>
+      <input type="text" id="editIcon" class="form-control" maxlength="4" placeholder="e.g. 📺 or 🛠️">
+    </div>
+    <div class="form-group">
       <label for="editNotes">Notes (optional)</label>
       <textarea id="editNotes" class="form-control" rows="3" placeholder="Add context, links, or details..."></textarea>
     </div>
@@ -914,7 +1002,7 @@
 <!-- SETTINGS MODAL -->
 <div class="modal-backdrop" id="settingsModal">
   <div class="modal">
-    <h2>Settings</h2>
+    <h2>Settings <span class="version-pill" id="settingsVersionPill" style="margin-left:6px;">v5</span></h2>
     <div class="form-group">
       <label for="newPinInput">Change 4-Digit PIN (leave blank to keep current)</label>
       <input type="password" id="newPinInput" class="form-control" maxlength="4" inputmode="numeric" pattern="[0-9]*" placeholder="••••">
@@ -938,6 +1026,7 @@
 
 <script>
 // ==================== CONFIG & STATE ====================
+const APP_VERSION = 'v5';
 const CLIENT_ID = '259135370683-2kh47mi72o35829gd5e82fqo8hnan56a.apps.googleusercontent.com';
 const API_KEY = 'AIzaSyB9FjDiIuLwRgQm6bus-VbbWybvjWb4RnM';
 const DRIVE_FOLDER_NAME = 'Task Manager';
@@ -957,7 +1046,7 @@ let D = {
   updatedAt: 0
 };
 
-let currentView = 'priority';
+let currentView = 'categories';
 let selectedCategoryFilter = 'ALL';
 let selectedSubcategoryFilter = 'ALL';
 let collapsedSections = {};
@@ -978,13 +1067,52 @@ let gisInited = false;
 let driveFileId = null;
 let syncTimer = null;
 
-// ==================== INITIALIZATION ====================
+// ==================== INITIALIZATION & PWA ====================
 function init() {
+  applyAppVersion();
+  initPwaManifestAndIcons();
   loadTheme();
   loadSoundSetting();
   loadLocalData();
   setupPinScreen();
   initGoogleApis();
+}
+
+function applyAppVersion() {
+  ['pinVersionPill', 'headerVersionPill', 'settingsVersionPill'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = APP_VERSION;
+  });
+}
+
+function initPwaManifestAndIcons() {
+  try {
+    const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#6366f1"/><path d="M148 264l72 72 148-156" fill="none" stroke="#ffffff" stroke-width="46" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    const iconDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
+
+    const iconLink = document.getElementById('pwaIconLink');
+    const appleIconLink = document.getElementById('pwaAppleIconLink');
+    if (iconLink) iconLink.setAttribute('href', iconDataUrl);
+    if (appleIconLink) appleIconLink.setAttribute('href', iconDataUrl);
+
+    const startUrl = (window.location && window.location.href) ? window.location.href.split('#')[0] : './';
+    const manifestObj = {
+      name: 'Task Manager',
+      short_name: 'Tasks',
+      description: 'Personal priority and category task tracker',
+      start_url: startUrl,
+      display: 'standalone',
+      background_color: '#0f1117',
+      theme_color: '#0f1117',
+      icons: [
+        { src: iconDataUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+        { src: iconDataUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+      ]
+    };
+    const manifestUrl = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifestObj));
+    const manifestLink = document.getElementById('pwaManifestLink');
+    if (manifestLink) manifestLink.setAttribute('href', manifestUrl);
+  } catch (_) {}
 }
 
 function loadTheme() {
@@ -1031,6 +1159,7 @@ function normalizeTaskSchema(t) {
     priority: t.priority || 'medium',
     category: typeof t.category === 'string' ? t.category.trim() : '',
     subcategories: Array.isArray(t.subcategories) ? t.subcategories.filter(Boolean) : [],
+    icon: typeof t.icon === 'string' ? t.icon.trim() : '',
     notes: t.notes || '',
     pinned: !!t.pinned,
     completed: !!t.completed,
@@ -1155,7 +1284,22 @@ function lockApp() {
   setupPinScreen();
 }
 
-// ==================== CATEGORY & SUBCATEGORY HELPERS ====================
+// ==================== SMART TASK ICONS & CATEGORY HELPERS ====================
+function getTaskDisplayIcon(task) {
+  if (task && task.icon && task.icon.trim()) return task.icon.trim();
+  const text = `${task?.title || ''} ${task?.category || ''} ${(task?.subcategories || []).join(' ')}`.toLowerCase();
+  if (/\b(tv|television|screen|monitor|hdmi|mount)\b/.test(text)) return '📺';
+  if (/\b(lamp|light|bulb|lighting|led)\b/.test(text)) return '💡';
+  if (/\b(fix|repair|crack|filler|paint|drill|wall|plumb|install)\b/.test(text)) return '🛠️';
+  if (/\b(clean|wash|vacuum|tidy|laundry|dishes)\b/.test(text)) return '🧹';
+  if (/\b(buy|order|shop|grocer|store|amazon|purchase)\b/.test(text)) return '🛒';
+  if (/\b(call|phone|email|book|appointment|schedule|renew|pay|bill)\b/.test(text)) return '📞';
+  if (/\b(work|project|meeting|deck|report|review|code|ship)\b/.test(text)) return '💼';
+  if (/\b(gym|run|workout|health|doctor|dentist|med)\b/.test(text)) return '💪';
+  if (/\b(house|home|bedroom|kitchen|garden|bath|room)\b/.test(text)) return '🏠';
+  return '📌';
+}
+
 function cleanLabel(str) {
   return String(str || '').replace(/^#+/, '').trim();
 }
@@ -1378,6 +1522,7 @@ function handleQuickAdd(e) {
     priority: prioEl.value || 'medium',
     category: category,
     subcategories: subcategories,
+    icon: '',
     notes: '',
     pinned: false,
     completed: false,
@@ -1483,6 +1628,8 @@ function openEditModal(id) {
   document.getElementById('editPriority').value = task.priority || 'medium';
   document.getElementById('editCategory').value = task.category || '';
   document.getElementById('editSubcategories').value = (task.subcategories || []).join(', ');
+  const iconEl = document.getElementById('editIcon');
+  if (iconEl) iconEl.value = task.icon || '';
   document.getElementById('editNotes').value = task.notes || '';
   document.getElementById('editModal').classList.add('open');
 }
@@ -1502,6 +1649,8 @@ function saveEditModal() {
   task.priority = document.getElementById('editPriority').value;
   task.category = cleanLabel(document.getElementById('editCategory').value);
   task.subcategories = parseSubcategories(document.getElementById('editSubcategories').value);
+  const iconEl = document.getElementById('editIcon');
+  if (iconEl) task.icon = iconEl.value.trim();
   task.notes = document.getElementById('editNotes').value.trim();
 
   saveLocalData();
@@ -1625,15 +1774,15 @@ function render() {
     return;
   }
 
-  if (currentView === 'priority') {
+  if (currentView === 'categories') {
+    html += renderCategoryHierarchyView(active);
+  } else if (currentView === 'priority') {
     ['high', 'medium', 'low', 'none'].forEach(prio => {
       const group = sortTasks(active.filter(t => (t.priority || 'none') === prio), 'newest');
       if (group.length > 0) {
         html += renderSection('prio_' + prio, PRIORITY_LABELS[prio] + ' Priority', group);
       }
     });
-  } else if (currentView === 'categories') {
-    html += renderCategoryHierarchyView(active);
   } else {
     const mode = document.getElementById('flatSortSelect')?.value || 'priority';
     const sorted = sortTasks(active, mode);
@@ -1838,6 +1987,7 @@ function renderSection(key, title, tasks, isCompletedSection = false) {
 
 function renderTaskItem(t) {
   const prio = t.priority || 'none';
+  const displayIcon = getTaskDisplayIcon(t);
   const catHtml = t.category
     ? `<span class="cat-badge" onclick="setCategoryFilter('${escapeHtml(t.category)}')">${escapeHtml(t.category)}</span>`
     : '';
@@ -1855,7 +2005,10 @@ function renderTaskItem(t) {
     <div class="task-item prio-border-${prio} ${t.completed ? 'completed' : ''}" data-task-id="${escapeHtml(t.id)}">
       <input type="checkbox" class="task-check" ${t.completed ? 'checked' : ''} onchange="toggleTaskComplete('${t.id}')">
       <div class="task-body">
-        <div class="task-title">${escapeHtml(t.title)}</div>
+        <div class="task-title-row">
+          <span class="task-icon-badge" aria-hidden="true">${escapeHtml(displayIcon)}</span>
+          <span class="task-title">${escapeHtml(t.title)}</span>
+        </div>
         <div class="task-meta">
           <span class="prio-badge prio-${prio}">${PRIORITY_LABELS[prio]}</span>
           ${catHtml}
