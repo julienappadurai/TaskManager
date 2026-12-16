@@ -10,27 +10,27 @@
   :root {
     --bg: #0f1117;
     --surface: #181b23;
-    --surface-hover: #1f232d;
-    --surface-2: #242936;
-    --border: #2c3242;
-    --text: #f0f2f8;
-    --text-muted: #8e96aa;
+    --surface-hover: #1e222c;
+    --surface-2: #232834;
+    --border: #2b3140;
+    --text: #d6dce8;
+    --text-muted: #8a92a6;
     --primary: #6366f1;
     --primary-hover: #4f46e5;
     --primary-soft: rgba(99, 102, 241, 0.14);
-    --subcat: #06b6d4;
-    --subcat-soft: rgba(6, 182, 212, 0.14);
-    --high: #ef4444;
-    --high-bg: rgba(239, 68, 68, 0.14);
-    --med: #f59e0b;
-    --med-bg: rgba(245, 158, 11, 0.14);
-    --low: #3b82f6;
-    --low-bg: rgba(59, 130, 246, 0.14);
-    --none: #6b7280;
-    --none-bg: rgba(107, 114, 128, 0.14);
-    --ok: #10b981;
-    --ok-bg: rgba(16, 185, 129, 0.14);
-    --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    --subcat: #22d3ee;
+    --subcat-soft: rgba(34, 211, 238, 0.12);
+    --high: #f87171;
+    --high-bg: rgba(248, 113, 113, 0.13);
+    --med: #fbbf24;
+    --med-bg: rgba(251, 191, 36, 0.13);
+    --low: #60a5fa;
+    --low-bg: rgba(96, 165, 250, 0.13);
+    --none: #9ca3af;
+    --none-bg: rgba(156, 163, 175, 0.12);
+    --ok: #34d399;
+    --ok-bg: rgba(52, 211, 153, 0.13);
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
     --radius: 12px;
     --radius-sm: 8px;
   }
@@ -41,8 +41,8 @@
     --surface-hover: #f8faff;
     --surface-2: #eef1f8;
     --border: #dce1ec;
-    --text: #151822;
-    --text-muted: #61697c;
+    --text: #262c3d;
+    --text-muted: #646c80;
     --primary: #4f46e5;
     --primary-hover: #4338ca;
     --primary-soft: rgba(79, 70, 229, 0.1);
@@ -92,7 +92,7 @@
     text-align: center;
     box-shadow: var(--shadow);
   }
-  .pin-title { font-size: 1.25rem; font-weight: 700; margin-bottom: 6px; }
+  .pin-title { font-size: 1.25rem; font-weight: 600; margin-bottom: 6px; }
   .pin-sub { font-size: 0.875rem; color: var(--text-muted); margin-bottom: 22px; }
   .pin-dots {
     display: flex;
@@ -140,64 +140,66 @@
   #app {
     max-width: 960px;
     margin: 0 auto;
-    padding: 20px 16px 96px;
+    padding: 18px 14px 96px;
     display: none;
   }
 
   header {
     display: flex;
-    flex-wrap: wrap;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .header-top {
+    display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 20px;
+    gap: 10px;
+    flex-wrap: wrap;
   }
   .brand {
     display: flex;
     align-items: center;
     gap: 10px;
-    flex-wrap: wrap;
   }
   .brand-icon {
-    width: 34px;
-    height: 34px;
-    border-radius: 10px;
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
     background: var(--primary);
     color: #fff;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-weight: 800;
-    font-size: 1.05rem;
+    font-weight: 700;
+    font-size: 1rem;
   }
-  .brand h1 { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em; }
+  .brand h1 { font-size: 1.2rem; font-weight: 600; letter-spacing: -0.015em; }
   .done-today-pill {
-    font-size: 0.78rem;
+    font-size: 0.75rem;
     font-weight: 600;
-    padding: 4px 10px;
+    padding: 3px 9px;
     border-radius: 999px;
     background: var(--ok-bg);
     color: var(--ok);
-    border: 1px solid rgba(16, 185, 129, 0.3);
-    transition: transform 0.2s;
+    border: 1px solid rgba(52, 211, 153, 0.28);
   }
-  .done-today-pill.bump {
-    animation: popScale 0.35s ease;
-  }
+  .done-today-pill.bump { animation: popScale 0.35s ease; }
+
   .header-actions {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
     flex-wrap: wrap;
   }
   .search-input {
+    width: 100%;
     background: var(--surface);
     border: 1px solid var(--border);
     color: var(--text);
-    padding: 7px 12px;
+    padding: 8px 12px;
     border-radius: var(--radius-sm);
     font-size: 0.875rem;
-    width: 200px;
     outline: none;
   }
   .search-input:focus { border-color: var(--primary); }
@@ -206,13 +208,14 @@
     background: var(--surface);
     border: 1px solid var(--border);
     color: var(--text);
-    padding: 7px 12px;
+    padding: 6px 11px;
     border-radius: var(--radius-sm);
-    font-size: 0.85rem;
+    font-size: 0.84rem;
     font-weight: 500;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 6px;
     transition: all 0.15s;
   }
@@ -224,7 +227,7 @@
   }
   .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
   .sync-badge {
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     padding: 6px 10px;
     border-radius: var(--radius-sm);
     border: 1px solid var(--border);
@@ -236,8 +239,8 @@
     gap: 6px;
   }
   .sync-dot {
-    width: 8px;
-    height: 8px;
+    width: 7px;
+    height: 7px;
     border-radius: 50%;
     background: var(--text-muted);
   }
@@ -250,45 +253,55 @@
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    padding: 14px;
-    margin-bottom: 18px;
+    padding: 12px;
+    margin-bottom: 16px;
     box-shadow: var(--shadow);
   }
-  .qa-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    align-items: center;
+  .qa-grid {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
   }
   .qa-title {
-    flex: 1 1 240px;
+    grid-column: 1 / -1;
     background: var(--surface-2);
     border: 1px solid var(--border);
     color: var(--text);
     padding: 10px 12px;
     border-radius: var(--radius-sm);
-    font-size: 0.95rem;
+    font-size: 0.92rem;
     outline: none;
   }
   .qa-title:focus { border-color: var(--primary); }
+  .qa-meta-row {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
   .qa-select, .qa-cat-input, .qa-sub-input {
+    width: 100%;
+    min-width: 0;
     background: var(--surface-2);
     border: 1px solid var(--border);
     color: var(--text);
-    padding: 10px 12px;
+    padding: 8px 10px;
     border-radius: var(--radius-sm);
-    font-size: 0.875rem;
+    font-size: 0.84rem;
     outline: none;
   }
-  .qa-cat-input { flex: 1 1 150px; }
-  .qa-sub-input { flex: 1 1 200px; }
   .qa-select:focus, .qa-cat-input:focus, .qa-sub-input:focus { border-color: var(--primary); }
+  .qa-submit-wrap {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: flex-end;
+  }
   .qa-suggestions {
     display: flex;
     flex-direction: column;
     gap: 6px;
     margin-top: 10px;
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     color: var(--text-muted);
   }
   .qa-sug-row {
@@ -303,16 +316,13 @@
     color: var(--text-muted);
     padding: 2px 9px;
     border-radius: 999px;
-    font-size: 0.78rem;
+    font-size: 0.76rem;
     cursor: pointer;
     transition: all 0.15s;
   }
-  .cat-suggestion:hover {
-    border-color: var(--primary);
-    color: var(--text);
-  }
+  .cat-suggestion:hover { border-color: var(--primary); color: var(--text); }
   .cat-suggestion.sub {
-    border-color: rgba(6, 182, 212, 0.35);
+    border-color: rgba(34, 211, 238, 0.3);
     color: var(--subcat);
   }
   .cat-suggestion.sub:hover {
@@ -325,17 +335,19 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
-    margin-bottom: 18px;
+    margin-bottom: 16px;
   }
   .view-tabs {
     display: flex;
-    gap: 6px;
+    gap: 8px;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
   }
   .tab-group {
-    display: flex;
+    flex: 1 1 auto;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius-sm);
@@ -346,12 +358,13 @@
     background: transparent;
     border: none;
     color: var(--text-muted);
-    padding: 6px 12px;
+    padding: 6px 10px;
     border-radius: 6px;
-    font-size: 0.85rem;
+    font-size: 0.84rem;
     font-weight: 500;
     cursor: pointer;
     transition: all 0.15s;
+    white-space: nowrap;
   }
   .view-tab.active {
     background: var(--primary);
@@ -383,16 +396,16 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 6px;
-    padding-left: 14px;
+    padding-left: 12px;
     border-left: 2px solid var(--primary);
   }
   .filter-label {
-    font-size: 0.78rem;
-    font-weight: 700;
+    font-size: 0.74rem;
+    font-weight: 600;
     color: var(--text-muted);
-    margin-right: 4px;
+    margin-right: 2px;
     text-transform: uppercase;
-    letter-spacing: 0.03em;
+    letter-spacing: 0.04em;
   }
   .filter-pill {
     background: var(--surface);
@@ -400,7 +413,7 @@
     color: var(--text-muted);
     padding: 4px 11px;
     border-radius: 999px;
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     cursor: pointer;
     transition: all 0.15s;
   }
@@ -420,14 +433,12 @@
   }
 
   /* Sections & Nested Category Blocks */
-  .section-block {
-    margin-bottom: 18px;
-  }
+  .section-block { margin-bottom: 16px; }
   .section-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 8px 10px;
+    padding: 7px 11px;
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius-sm);
@@ -440,21 +451,22 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    font-size: 0.85rem;
-    font-weight: 700;
-    letter-spacing: 0.03em;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
     text-transform: uppercase;
+    color: var(--text-muted);
   }
   .count-badge {
     background: var(--surface-2);
     color: var(--text-muted);
     padding: 1px 8px;
     border-radius: 999px;
-    font-size: 0.75rem;
+    font-size: 0.74rem;
     font-weight: 600;
   }
   .nested-group {
-    padding-left: 16px;
+    padding-left: 14px;
     border-left: 2px solid var(--border);
     margin-top: 8px;
     display: flex;
@@ -478,61 +490,65 @@
     display: flex;
     align-items: center;
     gap: 7px;
-    font-size: 0.8rem;
-    font-weight: 700;
+    font-size: 0.78rem;
+    font-weight: 600;
     color: var(--subcat);
-    letter-spacing: 0.02em;
   }
 
   .task-list {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 7px;
   }
   .task-item {
     position: relative;
     background: var(--surface);
     border: 1px solid var(--border);
+    border-left: 3px solid var(--border);
     border-radius: var(--radius-sm);
     padding: 10px 12px;
     display: flex;
     align-items: flex-start;
     gap: 10px;
-    transition: border-color 0.15s, background 0.15s, transform 0.25s, opacity 0.25s;
+    transition: border-color 0.15s, background 0.15s, transform 0.22s, opacity 0.22s;
   }
+  .task-item.prio-border-high { border-left-color: var(--high); }
+  .task-item.prio-border-medium { border-left-color: var(--med); }
+  .task-item.prio-border-low { border-left-color: var(--low); }
+  .task-item.prio-border-none { border-left-color: var(--none); }
+
   .task-item:hover { border-color: var(--text-muted); background: var(--surface-hover); }
-  .task-item.completed { opacity: 0.62; }
+  .task-item.completed { opacity: 0.6; }
   .task-item.completed .task-title { text-decoration: line-through; color: var(--text-muted); }
 
-  /* Completion Feedback Animation */
   .task-item.completing-flash {
     background: var(--ok-bg) !important;
     border-color: var(--ok) !important;
-    transform: scale(1.012);
+    transform: scale(1.01);
   }
   .float-spark {
     position: absolute;
     left: 14px;
     top: 2px;
-    font-size: 0.8rem;
-    font-weight: 800;
+    font-size: 0.78rem;
+    font-weight: 700;
     color: var(--ok);
     pointer-events: none;
     animation: floatUpFade 0.65s ease-out forwards;
   }
   @keyframes floatUpFade {
-    0% { opacity: 1; transform: translateY(0) scale(0.9); }
-    100% { opacity: 0; transform: translateY(-22px) scale(1.15); }
+    0% { opacity: 1; transform: translateY(0) scale(0.95); }
+    100% { opacity: 0; transform: translateY(-20px) scale(1.1); }
   }
   @keyframes popScale {
     0% { transform: scale(1); }
-    45% { transform: scale(1.14); }
+    45% { transform: scale(1.12); }
     100% { transform: scale(1); }
   }
 
   .task-check {
-    width: 19px;
-    height: 19px;
+    width: 18px;
+    height: 18px;
     margin-top: 2px;
     accent-color: var(--primary);
     cursor: pointer;
@@ -541,25 +557,30 @@
   .task-body {
     flex: 1;
     min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
   }
-  .task-top {
+  .task-title {
+    font-size: 0.9rem;
+    font-weight: 400;
+    color: var(--text);
+    letter-spacing: -0.005em;
+    word-break: break-word;
+  }
+  .task-meta {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 7px;
-  }
-  .task-title {
-    font-size: 0.95rem;
-    font-weight: 500;
-    word-break: break-word;
+    gap: 6px;
   }
   .prio-badge {
-    font-size: 0.7rem;
-    font-weight: 700;
+    font-size: 0.68rem;
+    font-weight: 600;
     padding: 2px 7px;
     border-radius: 5px;
     text-transform: uppercase;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.03em;
   }
   .prio-high { background: var(--high-bg); color: var(--high); }
   .prio-medium { background: var(--med-bg); color: var(--med); }
@@ -567,16 +588,16 @@
   .prio-none { background: var(--none-bg); color: var(--none); }
 
   .cat-badge {
-    font-size: 0.75rem;
+    font-size: 0.72rem;
     background: var(--primary-soft);
     color: var(--primary);
     padding: 2px 8px;
     border-radius: 999px;
-    font-weight: 600;
+    font-weight: 500;
     cursor: pointer;
   }
   .subcat-badge {
-    font-size: 0.74rem;
+    font-size: 0.72rem;
     background: var(--subcat-soft);
     color: var(--subcat);
     padding: 2px 8px;
@@ -585,25 +606,26 @@
     cursor: pointer;
   }
   .task-notes {
-    font-size: 0.82rem;
+    font-size: 0.8rem;
     color: var(--text-muted);
-    margin-top: 4px;
     white-space: pre-wrap;
   }
   .task-actions {
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: 2px;
     flex-shrink: 0;
   }
   .icon-btn {
     background: transparent;
     border: none;
     color: var(--text-muted);
-    padding: 5px 7px;
+    padding: 5px 6px;
     border-radius: 6px;
     cursor: pointer;
-    font-size: 0.9rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     transition: all 0.15s;
   }
   .icon-btn:hover { background: var(--surface-2); color: var(--text); }
@@ -617,56 +639,50 @@
     background: var(--surface);
     border: 1px dashed var(--border);
     border-radius: var(--radius);
-    font-size: 0.9rem;
+    font-size: 0.88rem;
   }
 
   /* Micro-Reward & Undo Toast */
   .reward-toast {
     position: fixed;
-    bottom: 22px;
+    bottom: 20px;
     left: 50%;
     transform: translateX(-50%) translateY(90px);
     background: var(--surface);
     border: 1px solid var(--ok);
     color: var(--text);
-    padding: 11px 16px;
+    padding: 10px 15px;
     border-radius: 999px;
     box-shadow: var(--shadow);
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
     z-index: 950;
     opacity: 0;
     pointer-events: none;
     transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s;
-    max-width: calc(100vw - 32px);
-    font-size: 0.88rem;
+    max-width: calc(100vw - 28px);
+    font-size: 0.85rem;
   }
   .reward-toast.show {
     transform: translateX(-50%) translateY(0);
     opacity: 1;
     pointer-events: auto;
   }
-  .reward-toast-msg {
-    font-weight: 600;
-    color: var(--text);
-  }
+  .reward-toast-msg { font-weight: 500; color: var(--text); }
   .undo-btn {
     background: var(--ok-bg);
     border: 1px solid var(--ok);
     color: var(--ok);
-    padding: 4px 10px;
+    padding: 3px 10px;
     border-radius: 999px;
-    font-size: 0.78rem;
-    font-weight: 700;
+    font-size: 0.76rem;
+    font-weight: 600;
     cursor: pointer;
     flex-shrink: 0;
     transition: all 0.15s;
   }
-  .undo-btn:hover {
-    background: var(--ok);
-    color: #fff;
-  }
+  .undo-btn:hover { background: var(--ok); color: #fff; }
 
   /* Lightweight Confetti Overlay */
   #confettiLayer {
@@ -711,11 +727,11 @@
     max-width: 460px;
     box-shadow: var(--shadow);
   }
-  .modal h2 { font-size: 1.1rem; margin-bottom: 14px; }
+  .modal h2 { font-size: 1.08rem; font-weight: 600; margin-bottom: 14px; }
   .form-group { margin-bottom: 12px; }
   .form-group label {
     display: block;
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     font-weight: 600;
     color: var(--text-muted);
     margin-bottom: 4px;
@@ -727,7 +743,7 @@
     color: var(--text);
     padding: 9px 11px;
     border-radius: var(--radius-sm);
-    font-size: 0.9rem;
+    font-size: 0.88rem;
     font-family: inherit;
     outline: none;
   }
@@ -740,8 +756,12 @@
   }
 
   @media (max-width: 640px) {
-    .search-input { width: 145px; }
-    .qa-title { flex-basis: 100%; }
+    .qa-meta-row {
+      grid-template-columns: 1fr;
+    }
+    .qa-submit-wrap .btn {
+      width: 100%;
+    }
   }
 </style>
 </head>
@@ -778,38 +798,44 @@
 <!-- MAIN APP -->
 <div id="app">
   <header>
-    <div class="brand">
-      <div class="brand-icon">✓</div>
-      <h1>Task Manager</h1>
-      <span class="done-today-pill" id="doneTodayPill">Done Today: 0</span>
+    <div class="header-top">
+      <div class="brand">
+        <div class="brand-icon">✓</div>
+        <h1>Task Manager</h1>
+        <span class="done-today-pill" id="doneTodayPill">Done Today: 0</span>
+      </div>
+      <div class="header-actions">
+        <button id="syncBtn" class="sync-badge" onclick="manualSync()" title="Sync with Google Drive">
+          <span class="sync-dot"></span>
+          <span id="syncText">Drive Sync</span>
+        </button>
+        <button class="btn" onclick="toggleSound()" id="soundBtn" title="Toggle Completion Sound">🔊</button>
+        <button class="btn" onclick="toggleTheme()" id="themeBtn" title="Toggle Light/Dark Mode">☀️</button>
+        <button class="btn" onclick="openSettingsModal()" title="Settings & PIN">⚙️</button>
+        <button class="btn" onclick="lockApp()" title="Lock App">🔒</button>
+      </div>
     </div>
-    <div class="header-actions">
-      <input type="text" id="searchInput" class="search-input" placeholder="Search tasks or categories..." oninput="render()">
-      <button id="syncBtn" class="sync-badge" onclick="manualSync()" title="Sync with Google Drive">
-        <span class="sync-dot"></span>
-        <span id="syncText">Drive Sync</span>
-      </button>
-      <button class="btn" onclick="toggleSound()" id="soundBtn" title="Toggle Completion Sound">🔊</button>
-      <button class="btn" onclick="toggleTheme()" id="themeBtn" title="Toggle Light/Dark Mode">☀️</button>
-      <button class="btn" onclick="openSettingsModal()" title="Settings & PIN">⚙️</button>
-      <button class="btn" onclick="lockApp()" title="Lock App">🔒</button>
-    </div>
+    <input type="text" id="searchInput" class="search-input" placeholder="Search tasks, categories, or subcategories..." oninput="render()">
   </header>
 
   <!-- QUICK ADD -->
   <section class="quick-add">
-    <form class="qa-row" onsubmit="handleQuickAdd(event)">
+    <form class="qa-grid" onsubmit="handleQuickAdd(event)">
       <input type="text" id="qaTitle" class="qa-title" placeholder="What needs doing? (Press Enter to add)" required>
-      <select id="qaPriority" class="qa-select" aria-label="Priority">
-        <option value="high">High Priority</option>
-        <option value="medium" selected>Medium Priority</option>
-        <option value="low">Low Priority</option>
-        <option value="none">No Priority</option>
-      </select>
-      <input type="text" id="qaCategory" class="qa-cat-input" list="categoryDatalist" placeholder="Category (e.g. House)" oninput="renderQuickAddSuggestions()">
-      <datalist id="categoryDatalist"></datalist>
-      <input type="text" id="qaSubcategories" class="qa-sub-input" placeholder="Subcategories (comma-separated)">
-      <button type="submit" class="btn btn-primary">+ Add Task</button>
+      <div class="qa-meta-row">
+        <select id="qaPriority" class="qa-select" aria-label="Priority">
+          <option value="high">High Priority</option>
+          <option value="medium" selected>Medium Priority</option>
+          <option value="low">Low Priority</option>
+          <option value="none">No Priority</option>
+        </select>
+        <input type="text" id="qaCategory" class="qa-cat-input" list="categoryDatalist" placeholder="Category (e.g. House)" oninput="renderQuickAddSuggestions()">
+        <datalist id="categoryDatalist"></datalist>
+        <input type="text" id="qaSubcategories" class="qa-sub-input" placeholder="Subcategories (comma-separated)">
+      </div>
+      <div class="qa-submit-wrap">
+        <button type="submit" class="btn btn-primary">+ Add Task</button>
+      </div>
     </form>
     <div class="qa-suggestions" id="qaSuggestions"></div>
   </section>
@@ -1233,7 +1259,7 @@ function playRewardChime(isMilestone = false) {
 function triggerConfettiBurst() {
   const layer = document.getElementById('confettiLayer');
   if (!layer || !layer.appendChild) return;
-  const colors = ['#10b981', '#6366f1', '#06b6d4', '#f59e0b', '#ec4899'];
+  const colors = ['#34d399', '#6366f1', '#22d3ee', '#fbbf24', '#f472b6'];
   for (let i = 0; i < 36; i++) {
     const piece = document.createElement('div');
     piece.className = 'confetti-piece';
@@ -1250,7 +1276,6 @@ function detectClearedMilestones(completedTask) {
   const clearedNames = [];
   const cat = cleanLabel(completedTask.category);
   if (cat) {
-    // Check if any subcategory on this task now has 0 remaining active tasks in this parent category
     (completedTask.subcategories || []).forEach(sub => {
       const cleanSub = cleanLabel(sub);
       if (!cleanSub) return;
@@ -1264,7 +1289,6 @@ function detectClearedMilestones(completedTask) {
       }
     });
 
-    // Check if entire parent category now has 0 remaining active tasks
     const remainingInCat = D.tasks.filter(t =>
       !t.completed &&
       cleanLabel(t.category).toLowerCase() === cat.toLowerCase()
@@ -1825,12 +1849,14 @@ function renderTaskItem(t) {
   }).join('');
   const notesHtml = t.notes ? `<div class="task-notes">${escapeHtml(t.notes)}</div>` : '';
 
+  const editIconSvg = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>`;
+
   return `
-    <div class="task-item ${t.completed ? 'completed' : ''}" data-task-id="${escapeHtml(t.id)}">
+    <div class="task-item prio-border-${prio} ${t.completed ? 'completed' : ''}" data-task-id="${escapeHtml(t.id)}">
       <input type="checkbox" class="task-check" ${t.completed ? 'checked' : ''} onchange="toggleTaskComplete('${t.id}')">
       <div class="task-body">
-        <div class="task-top">
-          <span class="task-title">${escapeHtml(t.title)}</span>
+        <div class="task-title">${escapeHtml(t.title)}</div>
+        <div class="task-meta">
           <span class="prio-badge prio-${prio}">${PRIORITY_LABELS[prio]}</span>
           ${catHtml}
           ${subsHtml}
@@ -1839,7 +1865,7 @@ function renderTaskItem(t) {
       </div>
       <div class="task-actions">
         ${!t.completed ? `<button class="icon-btn ${t.pinned ? 'pinned' : ''}" onclick="toggleTaskPin('${t.id}')" title="Pin to Focus">★</button>` : ''}
-        <button class="icon-btn" onclick="openEditModal('${t.id}')" title="Edit">✎</button>
+        <button class="icon-btn" onclick="openEditModal('${t.id}')" title="Edit">${editIconSvg}</button>
         <button class="icon-btn danger" onclick="deleteTask('${t.id}')" title="Delete">✕</button>
       </div>
     </div>
